@@ -1,0 +1,16 @@
+---
+paths:
+  - "packages/blocks/**"
+  - "packages/schema/**"
+---
+
+# Quy tắc cho khối
+
+- Tên khối có dạng `fe.<tên>@<phiên bản>` hoặc `be.<tên>@<phiên bản>`, ví dụ `fe.hero@1`.
+- Mỗi khối có đủ: mô tả ngắn, `props`, cổng vào và ra có kiểu, quyền cần dùng, mã nguồn và test.
+- Mô tả dài tối đa hai câu, nói khối làm gì và dùng khi nào. Agent đọc phần này ở mỗi lần tìm, nên mỗi chữ thừa đều tốn token.
+- Giữ `props` ít và có giá trị mặc định. Agent chỉ phải ghi những gì khác mặc định.
+- Phiên bản đã phát hành thì không sửa. Mọi thay đổi, kể cả sửa lỗi, tạo phiên bản mới.
+- Khối không import từ `apps/*` hoặc `packages/runtime`, vì khối phải chạy được trong mã nguồn xuất ra.
+- Khối không import khối khác. Các khối nối với nhau qua cổng trong blueprint.
+- Khối không tự ghi log luồng dữ liệu. Runtime làm việc đó.

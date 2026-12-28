@@ -1,0 +1,313 @@
+# Web Factory
+
+Mô tả trang web bạn muốn, AI ghép các khối code có sẵn thành một trang web hoàn chỉnh, gồm cả giao diện lẫn backend.
+
+**Mục tiêu:** giảm tối đa chi phí token khi làm một ứng dụng mới, và giữ chi phí triển khai trên Cloudflare ở mức thấp nhất.
+
+> **Trạng thái:** đang thiết kế, chưa có code chạy được. Kiến trúc agent và các ví dụ về blueprint, khối, công cụ MCP bên dưới là bản đề xuất và có thể thay đổi.
+
+## Vì sao tốn ít token hơn
+
+Các công cụ vibe code thường để AI viết lại từ đầu những thứ đã được viết rất nhiều lần: form đăng nhập, bảng dữ liệu, API CRUD. Với Web Factory, AI không viết lại những phần đó. Nó chọn khối và mô tả cách nối chúng trong một file JSON ngắn gọi là **blueprint**.
+
+| Việc | AI sinh code | Web Factory |
+|---|---|---|
+| Tạo trang mới | Viết toàn bộ code FE và BE | Viết một blueprint |
+| Sửa trang | Đọc và viết lại code | Sửa vài dòng blueprint |
+| Hiểu những gì có sẵn | Đọc mã nguồn | Đọc mô tả ngắn của từng khối |
+| Cần tính năng chưa có | Viết lại ở mỗi dự án | Viết một lần, lưu vào thư viện để dùng lại |
+
+## Cách hoạt động
+
+```mermaid
+flowchart TD
+    U[Người dùng mô tả] --> A[Agent kiến trúc]
+    A -->|bản thiết kế chung| FE[Agent cha FE]
+    A -->|bản thiết kế chung| BE[Agent cha BE]
+    FE -->|wireframe từng vùng| SF[Các subagent FE]
+    BE -->|thiết kế từng nghiệp vụ| SB[Các subagent BE]
+    L[(Thư viện khối trong DB)] <-->|MCP| SF
+    L <-->|MCP| SB
+    SF -->|phần blueprint| V[Kiểm tra tự động]
+    SB -->|phần blueprint| V
+    V -->|hợp lệ| R[Runtime]
+    L -->|code của khối| R
+    R --> P[Trang web + luồng dữ liệu BE]
+    P -->|người dùng xuất| X[Mã nguồn TypeScript hoàn chỉnh]
+```
+
+1. Người dùng mô tả trang web bằng ngôn ngữ tự nhiên.
+2. Agent kiến trúc chốt bản thiết kế chung: các trang, style và hợp đồng API.
+3. Agent cha FE và BE chia phần của mình thành các khối trống. Người dùng thấy ngay wireframe của trang.
+4. Các subagent chạy song song, tìm khối phù hợp qua MCP và hoàn thiện phần được giao.
+5. Hệ thống kiểm tra kết quả bằng code thông thường, không tốn token. Nếu có lỗi, chỉ subagent phụ trách phần đó phải sửa.
+6. Runtime tải code của các khối từ thư viện và thay từng wireframe bằng khối hoàn chỉnh.
+7. Người dùng chạy thử, xem luồng dữ liệu để debug, rồi xuất mã nguồn khi đã ưng ý.
+
+## Kiến trúc agent
+
+Agent cha chỉ thiết kế, subagent hoàn thiện. Kết quả tìm kiếm và lỗi khi lắp nằm lại ở subagent, nên ngữ cảnh của agent cha luôn ngắn, kể cả với trang web lớn.
+
+| Agent | Nhiệm vụ | Không làm |
+|---|---|---|
+| **Kiến trúc** | Chốt các trang, style và hợp đồng API | Chọn khối |
+| **Cha FE** | Chia trang thành các vùng, vẽ wireframe | Tìm khối, viết code |
+| **Cha BE** | Chia API theo nghiệp vụ, thiết kế các class cần có | Tìm khối, viết code |
+| **Subagent** | Tìm khối, điền cấu hình, viết khối còn thiếu | Đổi style, cổng nối hoặc hợp đồng API |
+
+### Bản thiết kế chung
+
+Mọi agent dùng chung hai thứ, và phải có chúng trước khi chia việc:
+
+- **Theme:** style được ghi thành các biến cụ thể như màu, font, khoảng cách và bo góc. Khối chỉ được dùng các biến này, nhờ vậy những phần do nhiều agent làm vẫn đồng nhất.
+- **Hợp đồng API:** tên, dữ liệu vào và dữ liệu ra của từng API. Nhờ vậy FE và BE làm song song mà vẫn khớp nhau.
+
+### Giao việc cho subagent
+
+Agent cha giao việc bằng dữ liệu có cấu trúc, không bằng đoạn văn. Ví dụ với header:
+
+```json
+{
+  "id": "header",
+  "purpose": "Logo, menu, ô tìm kiếm sản phẩm",
+  "size": { "width": "full", "height": 72 },
+  "theme": "theme@1",
+  "ports": { "out": { "search": "string" } }
+}
+```
+
+Subagent chỉ nhận phần thiết kế này, theme và những API liên quan. Khi xong, nó báo lại một kết quả ngắn, không gửi code về agent cha.
+
+### Quy trình của subagent
+
+```mermaid
+flowchart TD
+    N[Nhận thiết kế khối] --> Q1{Thư viện có sẵn<br/>nguyên khối?}
+    Q1 -->|có| D1[Lắp khối]
+    Q1 -->|không| Q2{Ghép được từ<br/>các khối có sẵn?}
+    Q2 -->|có| D2[Tự ghép]
+    Q2 -->|không| Q3{Khối lớn<br/>và phức tạp?}
+    Q3 -->|không| D3[Viết khối mới,<br/>đưa vào thư viện]
+    Q3 -->|có| D4[Thiết kế các khối con,<br/>giao phần còn thiếu cho subagent mới]
+    D4 --> N
+```
+
+Khi gặp khối lớn, subagent làm giống agent cha: thiết kế các khối con rồi giao việc. Vì vậy mọi cấp dùng chung một quy trình.
+
+### Quy tắc giữ chi phí thấp
+
+- **Chia theo vùng hoặc nghiệp vụ.** FE chia thành header, danh sách sản phẩm, footer, không tạo agent riêng cho một nút. BE chia thành đơn hàng, người dùng. Controller, service và repository của cùng một nghiệp vụ do một subagent làm, vì chúng phụ thuộc chặt vào nhau.
+- **Tìm trước, chia sau.** Chỉ chia nhỏ khi thư viện không có khối phù hợp.
+- **Tối đa 2 cấp subagent**, để việc chia nhỏ không kéo dài vô hạn.
+- **Ngữ cảnh của subagent phải ngắn**, mục tiêu khoảng 1.000 token.
+- **Công cụ MCP không trả về mã nguồn**, chỉ trả mô tả ngắn, `ok` hoặc lỗi.
+- **Không viết trùng.** Nếu hai subagent cần cùng một khối mới, chỉ một agent viết, agent kia chờ và dùng lại.
+- **Chọn model theo việc.** Agent kiến trúc và agent cha dùng model mạnh, vì lỗi thiết kế lan xuống mọi khối. Subagent dùng model rẻ hơn.
+
+### Ước tính chi phí
+
+Với trang 10 khối, chi phí quy về giá của 1 token input:
+
+| Cách làm | Tổng quy đổi |
+|---|---|
+| Một agent tự viết toàn bộ code | ~103.000 |
+| Agent cha + 10 subagent, mỗi khối một agent | ~41.000 |
+| **Agent cha + 4 subagent, mỗi vùng một agent** | **~27.000** |
+| Một agent tự lắp tất cả qua MCP | ~21.000 |
+
+Đây là số minh họa, chưa phải kết quả đo. Giả định: output đắt gấp 5 lần input, mỗi khối dài 2.000 token code, thư viện có đủ khối, chưa tính prompt caching và agent kiến trúc. Web Factory chọn cách chia theo vùng: đắt hơn một agent làm hết, đổi lại chạy song song được và ngữ cảnh không phình ra khi trang web lớn lên.
+
+## Công nghệ
+
+| Phần | Lựa chọn |
+|---|---|
+| Ngôn ngữ | TypeScript cho toàn bộ dự án: FE, BE, MCP và các khối |
+| FE | React 19 |
+| Component và theme | [Astryx](https://github.com/meta/astryx) (`@astryxdesign/core`), dùng StyleX |
+| Dữ liệu từ server, định tuyến, bảng, form | TanStack (Query, Router, Table, Form) |
+| State của giao diện | Zustand |
+| BE | Cloudflare Workers, đề xuất dùng [Hono](https://hono.dev) để viết API |
+| Máy chủ MCP | TypeScript, chạy trên Cloudflare Workers |
+| DB | Cloudflare D1 (SQLite) |
+| Ảnh và file | Cloudflare R2 |
+
+Các quy ước đi kèm:
+
+- **Khối BE viết cho Workers, không viết cho Node.js thuần.** Workers chỉ hỗ trợ một phần API của Node.js, nên khối ưu tiên API chuẩn web như `fetch`, `Request` và `Response`. Thư viện npm cần chạy được trên Workers mới được dùng.
+- **Code BE viết theo OOP và SOLID.** Chia tầng controller, service và repository. Mỗi class theo một interface, nằm trong một file riêng và nhận phụ thuộc qua constructor. Code được refactor sau khi unit test đạt, rồi chạy lại test.
+- **TanStack Query giữ dữ liệu từ server, Zustand giữ state của giao diện.** Không chép dữ liệu từ server sang Zustand, để luồng dữ liệu chỉ có một nguồn và dễ debug.
+- **Theme của trang là theme của Astryx.** Agent kiến trúc đặt giá trị cho theme, các khối dùng component và biến của Astryx.
+- **Khối được biên dịch một lần khi lưu vào thư viện.** StyleX tạo CSS lúc biên dịch, nên DB lưu cả mã nguồn lẫn JS và CSS đã biên dịch. Runtime chỉ việc tải về, không phải rebuild app.
+- **Khối và blueprint được định nghĩa bằng JSON Schema**, và máy chủ MCP dùng chung code kiểm tra với runtime. Nhờ vậy, blueprint được MCP chấp nhận cũng hợp lệ với runtime.
+- **Khóa phiên bản Astryx**, vì thư viện này còn ở bản beta.
+
+## Triển khai trên Cloudflare
+
+| Thành phần | Dịch vụ | Lý do |
+|---|---|---|
+| Giao diện Web Factory | Workers Static Assets | Request tới file tĩnh miễn phí |
+| API và điều phối agent | Workers, Durable Objects | Giữ trạng thái dựng trang và đẩy cập nhật trực tiếp tới trình duyệt |
+| Thư viện khối, blueprint | D1 | Tính tiền theo lượng dùng, không có phí máy chủ chạy liên tục |
+| BE của trang đang dựng | [Dynamic Workers](https://developers.cloudflare.com/dynamic-workers/) | Chạy code lấy từ DB trong sandbox, không cần deploy lại |
+| Dữ liệu của trang đang dựng | SQLite trong Durable Objects | Mỗi dự án có một DB riêng, tạo ngay khi cần |
+| Ảnh và file | R2 | Không tính phí băng thông tải ra |
+
+### Chi phí hạ tầng
+
+Giá theo tài liệu Cloudflare, kiểm tra ngày 28/12/2026, chưa gồm chi phí gọi model AI:
+
+| Hạng mục | Chi phí |
+|---|---|
+| **Nền tảng Web Factory** | Từ 5 USD/tháng. Cần gói Workers Paid vì Dynamic Workers không có ở gói miễn phí |
+| Request | 10 triệu/tháng có sẵn, sau đó 0,30 USD mỗi triệu |
+| CPU | 30 triệu ms/tháng có sẵn, sau đó 0,02 USD mỗi triệu ms |
+| Dynamic Workers | 1.000 worker/tháng có sẵn, sau đó 0,002 USD cho mỗi worker mỗi ngày |
+| D1 | 25 tỷ dòng đọc, 50 triệu dòng ghi mỗi tháng và 5 GB có sẵn |
+| **Trang web đã xuất** | Có thể là 0 USD với gói miễn phí: 100.000 request/ngày, 10 ms CPU mỗi request, D1 tối đa 500 MB mỗi DB |
+
+Nguồn: [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [Dynamic Workers](https://developers.cloudflare.com/dynamic-workers/pricing/), [D1](https://developers.cloudflare.com/d1/platform/pricing/), [giới hạn D1](https://developers.cloudflare.com/d1/platform/limits/).
+
+### Quy tắc giữ chi phí triển khai thấp
+
+- **Mỗi dự án một Dynamic Worker**, không phải mỗi khối một worker. Cloudflare tính tiền theo từng worker, và mỗi lần đổi code được tính là một worker mới.
+- **Dùng ID cố định cho mỗi phiên bản blueprint**, để nhiều request tới cùng một phiên bản chỉ tính một lần.
+- **Gộp thay đổi trước khi chạy lại BE.** Sửa FE không tạo worker mới.
+- **Đánh index cho các cột dùng để lọc**, vì D1 tính tiền theo số dòng phải quét, không phải số dòng trả về.
+- **Người dùng triển khai trang đã xuất trên tài khoản Cloudflare của họ**, nên Web Factory không phải trả phí cho trang đó.
+- **Đặt giới hạn CPU cho từng dự án và giới hạn chi tiêu cho tài khoản.**
+
+### Giới hạn cần kiểm chứng sớm
+
+- **Biên dịch khối trên Workers:** cần thử xem TypeScript và StyleX có biên dịch được ngay trong Workers không, để lưu khối mới mà không cần máy chủ riêng.
+- **D1:** mỗi DB tối đa 10 GB và xử lý lần lượt từng truy vấn. Trang web cần nhiều hơn phải chia DB hoặc dùng DB ngoài.
+
+## Khái niệm chính
+
+### Khối (block)
+
+Khối là một đơn vị code dùng lại được, thuộc FE (hero, form, bảng) hoặc BE (API, xác thực, truy vấn dữ liệu). Mỗi khối gồm:
+
+- **Mô tả ngắn** để AI tìm và chọn.
+- **Cấu hình** (`props`) mà AI được phép thay đổi, như tiêu đề hay số cột. Màu sắc và font lấy từ theme.
+- **Cổng vào và cổng ra** có kiểu dữ liệu, quyết định khối này nối được với khối nào.
+- **Mã nguồn TypeScript** và bản đã biên dịch. Runtime và phần xuất mã nguồn dùng, AI không cần đọc.
+
+### Blueprint
+
+Blueprint mô tả toàn bộ trang web. Mỗi subagent viết phần của mình, hệ thống ghép lại thành một blueprint hoàn chỉnh. AI chỉ phải viết code khi thư viện thiếu khối. Ví dụ, một trang có form đăng ký nhận tin và lưu email vào DB:
+
+```json
+{
+  "blocks": [
+    { "id": "hero", "use": "fe.hero@1", "props": { "title": "Cà phê Sớm Mai" } },
+    { "id": "form", "use": "fe.email-form@1", "props": { "button": "Đăng ký" } },
+    { "id": "save", "use": "be.db-insert@1", "props": { "table": "subscribers" } }
+  ],
+  "pages": [
+    { "path": "/", "blocks": ["hero", "form"] }
+  ],
+  "connections": [
+    { "from": "form.submit", "to": "save.input" },
+    { "from": "save.result", "to": "form.status" }
+  ]
+}
+```
+
+Blueprint cũng cung cấp dữ liệu cho hoạt ảnh dựng trang (`blocks`, `pages`) và cho góc nhìn backend (`connections`), nên hai phần này không cần gọi thêm AI.
+
+### Công cụ MCP
+
+| Công cụ | Chức năng |
+|---|---|
+| `design_blocks` | Lưu thiết kế các khối trống, hiện wireframe và để hệ thống tạo subagent |
+| `search_blocks` | Tìm khối theo nhu cầu, trả về danh sách mô tả ngắn |
+| `get_block` | Xem cấu hình và các cổng của một khối |
+| `apply_blueprint` | Tạo hoặc sửa từng phần blueprint, trả về lỗi nếu có |
+| `propose_block` | Gửi khối mới khi thư viện chưa có khối phù hợp |
+
+## Chạy, debug và xuất mã nguồn
+
+### Chạy trên Web Factory
+
+Cả FE và BE của trang web chạy thật trên Web Factory. Runtime ghi lại dữ liệu đi qua từng kết nối trong blueprint, nên người dùng có thể:
+
+- Xem một yêu cầu đi từ giao diện qua từng khối BE đến DB và quay về.
+- Mở một kết nối để xem dữ liệu vào, dữ liệu ra và thời gian xử lý.
+- Thấy ngay lỗi xảy ra ở khối nào.
+
+Mật khẩu, token và dữ liệu nhạy cảm được che trước khi ghi lại.
+
+### Xuất mã nguồn
+
+Khi trang web đã chạy đúng, người dùng xuất ra một dự án TypeScript hoàn chỉnh gồm React, BE chạy trên Workers, file cấu hình `wrangler` và migration của D1. Dự án này không cần Web Factory và triển khai lên Cloudflare bằng `wrangler deploy`.
+
+- Blueprint được chuyển thành code nối các khối bằng template, không tốn token.
+- Khối không được phụ thuộc vào Web Factory. Phần ghi luồng dữ liệu nằm ở runtime, không nằm trong khối, nên mã nguồn xuất ra không có code thừa.
+- Khối truy cập dữ liệu qua một lớp `db` chung. Khi chạy trên Web Factory, lớp này dùng SQLite trong Durable Objects. Khi xuất ra, nó dùng D1. Cả hai đều là SQLite nên câu lệnh SQL giữ nguyên.
+- Bản xuất phải biên dịch được và cho kết quả giống bản chạy trên Web Factory.
+
+### Môi trường cách ly
+
+Code của khối chạy tách khỏi hệ thống chính, để lỗi hoặc code độc hại không ảnh hưởng đến Web Factory và dự án khác.
+
+- **FE** chạy trong `iframe` có `sandbox`, trên domain riêng.
+- **BE** của mỗi dự án chạy trong một Dynamic Worker riêng, chỉ nhận những tài nguyên được cấp. Mặc định chặn mạng, giới hạn thời gian CPU và số request gửi đi.
+- **Quyền được áp dụng theo dự án.** Quyền của dự án là tổng các quyền mà những khối trong đó đã khai báo. Các khối cùng dự án dùng chung sandbox, nên khối cần quyền nhạy cảm phải được người duyệt.
+
+## Trải nghiệm người dùng
+## Trải nghiệm người dùng
+
+- **Xem trực tiếp:** trang bắt đầu từ màn hình trắng, wireframe hiện ra trước, rồi từng khối bay vào thay thế khi subagent làm xong.
+- **Đổi chiều không gian:** lật góc nhìn để ra phía sau giao diện, thấy các khối BE và dữ liệu chạy giữa chúng. Khi bấm một nút ở mặt trước, có thể theo dõi yêu cầu đó đi qua từng khối ở mặt sau.
+- **Chuyển cảnh liền mạch:** mọi lần chuyển trang đều có hoạt ảnh. Người dùng bật chế độ giảm chuyển động trên thiết bị sẽ thấy phiên bản đơn giản hơn.
+
+## Thư viện lớn dần
+
+Khối và logic được lưu trong DB, runtime tải khi cần, nên thêm khối mới không phải rebuild app.
+
+Khi chưa có khối phù hợp:
+
+1. Subagent viết riêng khối còn thiếu, không viết lại cả trang.
+2. Khối được kiểm tra tự động: cổng vào ra, chạy thử trong môi trường cách ly, bảo mật.
+3. Khối đạt yêu cầu được duyệt theo chế độ đã chọn.
+4. Khối đã duyệt được lưu vào thư viện và các dự án sau dùng lại được.
+
+### Chế độ duyệt
+
+| Chế độ | Cách hoạt động | Phù hợp khi |
+|---|---|---|
+| **Cần người duyệt** (mặc định) | Khối chờ người xem code và kết quả kiểm tra rồi mới vào thư viện | Thư viện dùng chung, khối đụng đến xác thực, thanh toán hoặc dữ liệu cá nhân |
+| **Tự động (bypass)** | Khối vào thư viện ngay khi qua kiểm tra | Thử nghiệm, dự án cá nhân |
+
+Chế độ tự động chỉ bỏ qua bước người duyệt, không bỏ qua kiểm tra tự động. Khối được duyệt tự động có nhãn riêng để xem lại hoặc thu hồi sau.
+
+### Nguyên tắc cập nhật
+
+Hai nguyên tắc giữ cho việc cập nhật an toàn:
+
+- **Phiên bản đã phát hành thì không sửa.** Thay đổi sẽ tạo phiên bản mới, nên trang web cũ không tự nhiên bị hỏng.
+- **Code từ DB luôn chạy trong [môi trường cách ly](#môi-trường-cách-ly)**, vì một phần code này do AI viết. Dự án chỉ truy cập được những tài nguyên mà các khối của nó đã khai báo.
+
+## Lộ trình
+
+- [ ] **Giai đoạn 1: Chứng minh ý tưởng.** Định dạng khối và blueprint, khoảng 10–15 khối FE và BE, máy chủ MCP, runtime dựng trang, BE chạy trong Dynamic Workers. Kiểm chứng việc biên dịch khối trên Workers. Dùng một agent duy nhất và đo token để có số liệu gốc.
+- [ ] **Giai đoạn 2: Nhiều agent.** Agent kiến trúc, agent cha, subagent, theme và hợp đồng API. Khối mới cần người duyệt. So sánh token và thời gian với giai đoạn 1.
+- [ ] **Giai đoạn 3: Xem trực tiếp.** Khung chat, wireframe, hoạt ảnh các khối bay vào, sửa trang bằng lời.
+- [ ] **Giai đoạn 4: Góc nhìn backend.** Lật không gian, hiển thị luồng dữ liệu đang chạy, debug từng kết nối.
+- [ ] **Giai đoạn 5: Xuất mã nguồn.** Dự án TypeScript hoàn chỉnh, triển khai được lên Cloudflare.
+- [ ] **Giai đoạn 6: Thư viện tự lớn.** Chế độ duyệt tự động, thu hồi khối, quản lý phiên bản.
+
+## Đo lường
+
+- **Token cho mỗi trang web**, so với để AI viết toàn bộ code từ cùng một mô tả.
+- **Số subagent và token trung bình của mỗi subagent**, để phát hiện khi việc chia nhỏ tốn hơn phần tiết kiệm được.
+- **Chi phí Cloudflare cho mỗi dự án**, nhất là số Dynamic Worker tạo ra mỗi ngày.
+- **Thời gian dựng xong một trang.**
+- **Tỷ lệ dùng lại:** phần trăm khối lấy từ thư viện thay vì phải viết mới.
+- **Tỷ lệ thành công ngay lần đầu:** phần trăm blueprint hợp lệ mà không cần AI sửa.
+- **Tỷ lệ xuất thành công:** phần trăm dự án xuất ra biên dịch và chạy được ngay.
+
+## Cần quyết định
+
+- **Phạm vi thư viện:** dùng chung cho mọi người dùng, hay có thêm thư viện riêng?
+- **Lưu trữ trang web hoàn chỉnh:** chỉ xuất mã nguồn để người dùng tự triển khai, hay Web Factory cũng chạy trang giúp họ? Cách thứ hai phát sinh chi phí theo số trang và lượng truy cập.
