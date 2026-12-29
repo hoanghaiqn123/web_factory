@@ -214,6 +214,30 @@ Khối là một đơn vị code dùng lại được, thuộc FE (hero, form, b
 - **Cổng vào và cổng ra** có kiểu dữ liệu, quyết định khối này nối được với khối nào.
 - **Mã nguồn TypeScript** và bản đã biên dịch. Runtime và phần xuất mã nguồn dùng, AI không cần đọc.
 
+Kiểu của `props` và cổng viết bằng một phần nhỏ của JSON Schema: `string`, `number`, `integer`, `boolean`, `array` và `object`. Hai cổng nối được với nhau khi mọi dữ liệu bên gửi có thể phát ra đều hợp lệ với bên nhận. Ví dụ, khối `fe.email-form@1`:
+
+```json
+{
+  "id": "fe.email-form@1",
+  "description": "Form with one email field.",
+  "props": {
+    "type": "object",
+    "properties": { "button": { "type": "string", "default": "Send" } }
+  },
+  "ports": {
+    "in": {
+      "status": { "type": "object", "properties": { "ok": { "type": "boolean" } }, "required": ["ok"] }
+    },
+    "out": {
+      "submit": { "type": "object", "properties": { "email": { "type": "string" } }, "required": ["email"] }
+    }
+  },
+  "permissions": []
+}
+```
+
+Mô tả khối và thông báo lỗi viết bằng tiếng Anh, vì người đọc là model AI và tiếng Anh tốn ít token hơn.
+
 ### Blueprint
 
 Blueprint mô tả toàn bộ trang web. Mỗi subagent viết phần của mình, hệ thống ghép lại thành một blueprint hoàn chỉnh. AI chỉ phải viết code khi thư viện thiếu khối. Ví dụ, một trang có form đăng ký nhận tin và lưu email vào DB:

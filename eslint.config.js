@@ -26,7 +26,7 @@ export default tseslint.config(
   ...tseslint.configs.strict,
   {
     plugins: { "import-x": importX },
-    settings: { "import-x/resolver-next": [createTypeScriptImportResolver({ project: "apps/*/tsconfig.json" })] },
+    settings: { "import-x/resolver-next": [createTypeScriptImportResolver({ project: ["apps/*/tsconfig.json", "packages/*/tsconfig.json"] })] },
     rules: { "import-x/no-cycle": "error", "max-classes-per-file": ["error", 1] },
   },
   {
