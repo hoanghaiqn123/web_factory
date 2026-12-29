@@ -42,5 +42,5 @@ Monorepo pnpm. Chỉ tạo thư mục khi giai đoạn hiện tại cần đến
 - Trước khi báo xong, chạy typecheck, lint và test của phần đã sửa, rồi báo đúng kết quả. Chưa chạy được thì nói rõ.
 - Với code BE, sau khi test đạt thì chạy skill `refactor-be`, rồi chạy lại test. Chưa qua bước này thì chưa báo xong.
 - Khi một quyết định làm thay đổi thiết kế, cập nhật README trong cùng lần sửa.
-- Chỉ commit, push hoặc deploy khi được yêu cầu.
+- Chỉ commit, push hoặc deploy khi được yêu cầu. Khi được yêu cầu push, dùng skill `git-push`: đẩy thẳng lên nhánh hiện tại, không tạo nhánh mới nếu người dùng không yêu cầu.
 - Không đưa secret vào code. Dùng `apps/api/.env` khi chạy cục bộ và `wrangler secret` khi triển khai.
