@@ -1,8 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { AiErrorMapper } from "../src/providers/ai-error.mapper";
-import { ClaudeProvider } from "../src/providers/claude.provider";
-import { createFakeFetch } from "./fake-fetch";
+import { AiErrorMapper } from "../src/providers/AiErrorMapper";
+import { ClaudeProvider } from "../src/providers/ClaudeProvider";
+import { createFakeFetch } from "./FakeFetch";
 
 const REQUEST = {
   model: "claude-opus-5-6",

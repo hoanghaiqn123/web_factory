@@ -1,8 +1,8 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import type { IAiErrorMapper } from "../interfaces/ai-error-mapper.interface";
-import type { IAiProvider } from "../interfaces/ai-provider.interface";
-import type { AiModel, AiRequest, AiResponse, AiStopReason } from "../models/ai";
-import { BaseAiProvider } from "./base-ai.provider";
+import type { IAiErrorMapper } from "../interfaces/IAiErrorMapper";
+import type { IAiProvider } from "../interfaces/IAiProvider";
+import type { AiModel, AiRequest, AiResponse, AiStopReason } from "../models/Ai";
+import { BaseAiProvider } from "./BaseAiProvider";
 
 export class ClaudeProvider extends BaseAiProvider implements IAiProvider {
   override readonly id = "claude";

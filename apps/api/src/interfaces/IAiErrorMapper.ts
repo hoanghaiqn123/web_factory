@@ -1,4 +1,4 @@
-import type { IAppError } from "./app-error.interface";
+import type { IAppError } from "./IAppError";
 
 export interface IAiErrorMapper {
   /** Turns any error thrown by a vendor SDK into one that is safe to show. */

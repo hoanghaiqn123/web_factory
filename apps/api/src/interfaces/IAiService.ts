@@ -1,4 +1,4 @@
-import type { AiProviderId, AiProviderModels, AiRequest, AiResponse } from "../models/ai";
+import type { AiProviderId, AiProviderModels, AiRequest, AiResponse } from "../models/Ai";
 
 export interface IAiService {
   listModels(): Promise<AiProviderModels[]>;

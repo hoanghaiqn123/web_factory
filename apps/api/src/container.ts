@@ -1,18 +1,18 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { AiController } from "./controllers/ai.controller";
-import type { Env } from "./env";
-import type { IAiController } from "./interfaces/ai-controller.interface";
-import type { IAiProvider } from "./interfaces/ai-provider.interface";
-import type { IErrorHandler } from "./interfaces/error-handler.interface";
-import type { IMiddleware } from "./interfaces/middleware.interface";
-import { DevelopmentOnlyMiddleware } from "./middlewares/development-only.middleware";
-import { ErrorHandler } from "./middlewares/error.handler";
-import { AiErrorMapper } from "./providers/ai-error.mapper";
-import { ClaudeProvider } from "./providers/claude.provider";
-import { DeepSeekProvider } from "./providers/deepseek.provider";
-import { OpenAiProvider } from "./providers/openai.provider";
-import { AiService } from "./services/ai.service";
+import { AiController } from "./controllers/AiController";
+import type { Env } from "./Env";
+import type { IAiController } from "./interfaces/IAiController";
+import type { IAiProvider } from "./interfaces/IAiProvider";
+import type { IErrorHandler } from "./interfaces/IErrorHandler";
+import type { IMiddleware } from "./interfaces/IMiddleware";
+import { DevelopmentOnlyMiddleware } from "./middlewares/DevelopmentOnlyMiddleware";
+import { ErrorHandler } from "./middlewares/ErrorHandler";
+import { AiErrorMapper } from "./providers/AiErrorMapper";
+import { ClaudeProvider } from "./providers/ClaudeProvider";
+import { DeepSeekProvider } from "./providers/DeepSeekProvider";
+import { OpenAiProvider } from "./providers/OpenAiProvider";
+import { AiService } from "./services/AiService";
 
 const DEEPSEEK_BASE_URL = "https://api.deepseek.com";
 

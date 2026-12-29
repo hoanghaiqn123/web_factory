@@ -1,8 +1,8 @@
 import OpenAI from "openai";
 import { describe, expect, it } from "vitest";
-import { AiErrorMapper } from "../src/providers/ai-error.mapper";
-import { DeepSeekProvider } from "../src/providers/deepseek.provider";
-import { createFakeFetch } from "./fake-fetch";
+import { AiErrorMapper } from "../src/providers/AiErrorMapper";
+import { DeepSeekProvider } from "../src/providers/DeepSeekProvider";
+import { createFakeFetch } from "./FakeFetch";
 
 const REQUEST = {
   model: "deepseek-flash",

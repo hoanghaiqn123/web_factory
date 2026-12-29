@@ -1,8 +1,8 @@
 import type OpenAI from "openai";
-import type { IAiErrorMapper } from "../interfaces/ai-error-mapper.interface";
-import type { IAiProvider } from "../interfaces/ai-provider.interface";
-import type { AiModel, AiRequest, AiResponse, AiStopReason } from "../models/ai";
-import { BaseAiProvider } from "./base-ai.provider";
+import type { IAiErrorMapper } from "../interfaces/IAiErrorMapper";
+import type { IAiProvider } from "../interfaces/IAiProvider";
+import type { AiModel, AiRequest, AiResponse, AiStopReason } from "../models/Ai";
+import { BaseAiProvider } from "./BaseAiProvider";
 
 /** `/models` also returns image, audio and older models, with no field to tell them apart. */
 const TEXT_MODEL = /^gpt-([5-9]|\d{2,})/;

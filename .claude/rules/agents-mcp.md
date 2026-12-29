@@ -8,6 +8,7 @@ paths:
 
 ## Công cụ MCP
 
+- Đặt tên file và khai báo route theo `backend-oop.md`. Mỗi công cụ là một class trong file riêng ở `tools/`, như `SearchBlocksTool.ts`. Không khai báo công cụ trong `index.ts`.
 - Kết quả trả về không chứa mã nguồn, chỉ gồm mô tả ngắn, `ok` hoặc lỗi.
 - Lỗi phải nói rõ vị trí và cách sửa trong một câu, để agent sửa được ngay ở lượt sau.
 - Danh sách trả về luôn có giới hạn số lượng.

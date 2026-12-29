@@ -1,10 +1,10 @@
 import type { Context } from "hono";
 import { z } from "zod";
-import { generateRequestSchema } from "../dtos/ai.dto";
-import type { GenerateResponseDto, ListModelsResponseDto } from "../dtos/ai.dto";
-import { AppError } from "../errors/app.error";
-import type { IAiController } from "../interfaces/ai-controller.interface";
-import type { IAiService } from "../interfaces/ai-service.interface";
+import { generateRequestSchema } from "../dtos/AiDto";
+import type { GenerateResponseDto, ListModelsResponseDto } from "../dtos/AiDto";
+import { AppError } from "../errors/AppError";
+import type { IAiController } from "../interfaces/IAiController";
+import type { IAiService } from "../interfaces/IAiService";
 
 export class AiController implements IAiController {
   constructor(private readonly aiService: IAiService) {}

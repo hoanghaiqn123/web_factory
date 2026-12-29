@@ -14,8 +14,9 @@ Ràng buộc về Cloudflare và bảo mật nằm trong `backend.md`. File này
 
 ```text
 src/
-  index.ts         Điểm vào của Worker, chỉ khởi tạo container và gắn route
+  index.ts         Điểm vào của Worker, chỉ gắn xử lý lỗi và route gốc
   container.ts     Nơi duy nhất tạo đối tượng và nối các class với nhau
+  routes/          Khai báo endpoint, mỗi nhóm chức năng một file
   controllers/     Nhận request, kiểm tra đầu vào, gọi service, trả response
   services/        Nghiệp vụ
   repositories/    Truy cập dữ liệu, nơi duy nhất có SQL
@@ -26,14 +27,30 @@ src/
   errors/          Các class lỗi
 ```
 
-- Phụ thuộc chỉ đi một chiều: controller → service → repository. Controller không gọi repository. Service không biết về HTTP. Repository không chứa nghiệp vụ.
+- Phụ thuộc chỉ đi một chiều: route → controller → service → repository. Controller không gọi repository. Service không biết về HTTP. Repository không chứa nghiệp vụ.
 - Khối BE có API riêng cũng dùng cấu trúc này. Khối chỉ làm một việc, như gửi email, chỉ cần những tầng nó dùng.
+
+## Đặt tên file
+
+- Tên file chỉ dùng chữ cái, viết theo PascalCase. Không dùng dấu chấm, dấu gạch ngang hoặc gạch dưới để ngăn cách từ.
+- Tên file trùng với tên class hoặc interface bên trong, kể cả chữ hoa: `AiController.ts` chứa `AiController`, `IAiController.ts` chứa `IAiController`. Chỉ file interface mới thêm tiền tố `I`.
+- File không chứa class cũng theo PascalCase: `AiRoute.ts`, `AiDto.ts`, `models/Ai.ts`.
+- Ngoại lệ: `index.ts` và `container.ts` giữ chữ thường. File test là tên file được test thêm `.test.ts`, như `AiService.test.ts`, vì Vitest nhận diện test theo đuôi này. File cấu hình giữ tên mà công cụ yêu cầu.
+- Đổi tên chỉ khác chữ hoa, chữ thường thì dùng `git mv`, vì macOS không phân biệt nên Git có thể bỏ sót.
+
+## Route
+
+- Không khai báo endpoint trong `index.ts`. Endpoint nằm trong `routes/`, mỗi nhóm chức năng một file: `AiRoute.ts`, `BlockRoute.ts`.
+- Route phân cấp bằng `app.route`. `index.ts` gắn `ApiRoute` vào `/api`, `ApiRoute` gắn từng nhóm vào đường dẫn của nhóm đó, còn nhóm chỉ khai báo phần đường dẫn còn lại. Ví dụ: `/api` + `/ai` + `/models`.
+- Middleware đặt ở cấp thấp nhất bao trọn nơi cần nó. Dùng chung cho mọi API thì đặt ở `ApiRoute`, dùng riêng cho một nhóm thì đặt ở route của nhóm.
+- Route chỉ nối đường dẫn với controller và middleware lấy từ container, nên là `Hono` thuần, không cần class. Không kiểm tra đầu vào, không chứa nghiệp vụ, không `new` controller.
+- `apps/mcp` theo cùng quy tắc: endpoint HTTP nằm trong `routes/`, `index.ts` chỉ gắn route.
 
 ## Class và interface
 
 - Logic nằm trong class. Mỗi class phải `implements` một interface.
 - Mỗi file chỉ có một class. Mỗi interface cũng nằm trong file riêng.
-- Tên interface bắt đầu bằng `I`. Ví dụ: `interfaces/order-service.interface.ts` chứa `IOrderService`, `services/order.service.ts` chứa `OrderService`.
+- Tên interface bắt đầu bằng `I`. Ví dụ: `interfaces/IOrderService.ts` chứa `IOrderService`, `services/OrderService.ts` chứa `OrderService`.
 - Class buộc phải kế thừa class của Cloudflare, như `DurableObject`, vẫn phải `implements` interface. Giữ class đó mỏng và chuyển nghiệp vụ sang service.
 - Kiểu dữ liệu thuần trong `models/` và `dtos/` dùng `type` hoặc `interface`, không cần class.
 - Thuộc tính và phương thức để `private` nếu bên ngoài không dùng. Phụ thuộc để `private readonly`.

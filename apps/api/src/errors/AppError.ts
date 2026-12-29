@@ -1,4 +1,4 @@
-import type { AppErrorStatus, IAppError } from "../interfaces/app-error.interface";
+import type { AppErrorStatus, IAppError } from "../interfaces/IAppError";
 
 /** An error whose message is safe to show to the user. */
 export class AppError extends Error implements IAppError {

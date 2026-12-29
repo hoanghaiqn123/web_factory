@@ -1,7 +1,7 @@
-import { AppError } from "../errors/app.error";
-import type { IAiProvider } from "../interfaces/ai-provider.interface";
-import type { IAiService } from "../interfaces/ai-service.interface";
-import type { AiProviderId, AiProviderModels, AiRequest, AiResponse } from "../models/ai";
+import { AppError } from "../errors/AppError";
+import type { IAiProvider } from "../interfaces/IAiProvider";
+import type { IAiService } from "../interfaces/IAiService";
+import type { AiProviderId, AiProviderModels, AiRequest, AiResponse } from "../models/Ai";
 
 export class AiService implements IAiService {
   /** @param providers Only the providers that have an API key. */

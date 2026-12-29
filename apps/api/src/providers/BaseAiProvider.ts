@@ -1,6 +1,6 @@
-import type { IAiErrorMapper } from "../interfaces/ai-error-mapper.interface";
-import type { IAiProvider } from "../interfaces/ai-provider.interface";
-import type { AiModel, AiProviderId, AiRequest, AiResponse } from "../models/ai";
+import type { IAiErrorMapper } from "../interfaces/IAiErrorMapper";
+import type { IAiProvider } from "../interfaces/IAiProvider";
+import type { AiModel, AiProviderId, AiRequest, AiResponse } from "../models/Ai";
 
 /** Holds what every vendor shares. A vendor only writes how to call its own API. */
 export abstract class BaseAiProvider implements IAiProvider {

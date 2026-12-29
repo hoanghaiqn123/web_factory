@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { AI_PROVIDER_IDS } from "../models/ai";
-import type { AiProviderModels, AiResponse } from "../models/ai";
+import { AI_PROVIDER_IDS } from "../models/Ai";
+import type { AiProviderModels, AiResponse } from "../models/Ai";
 
 const DEFAULT_MAX_OUTPUT_TOKENS = 16_000;
 const MAX_OUTPUT_TOKENS = 64_000;

@@ -1,7 +1,7 @@
 import type { Context } from "hono";
-import type { ErrorResponseDto } from "../dtos/ai.dto";
-import { AppError } from "../errors/app.error";
-import type { IErrorHandler } from "../interfaces/error-handler.interface";
+import type { ErrorResponseDto } from "../dtos/AiDto";
+import { AppError } from "../errors/AppError";
+import type { IErrorHandler } from "../interfaces/IErrorHandler";
 
 export class ErrorHandler implements IErrorHandler {
   handle(error: Error, context: Context): Response {

@@ -1,5 +1,5 @@
-import type { IAiProvider } from "../src/interfaces/ai-provider.interface";
-import type { AiModel, AiProviderId, AiRequest, AiResponse } from "../src/models/ai";
+import type { IAiProvider } from "../src/interfaces/IAiProvider";
+import type { AiModel, AiProviderId, AiRequest, AiResponse } from "../src/models/Ai";
 
 export class FakeAiProvider implements IAiProvider {
   readonly name: string;

@@ -5,7 +5,19 @@ import tseslint from "typescript-eslint";
 const BE_FILES = ["apps/api/src/**/*.ts", "apps/mcp/src/**/*.ts", "packages/runtime/src/**/*.ts", "packages/blocks/be/**/*.ts"];
 
 const noConcreteClasses = {
-  group: ["**/controllers/*", "**/services/*", "**/repositories/*", "**/providers/*.provider", "./*.{controller,service,repository,provider}", "!./base-*"],
+  group: [
+    "**/controllers/*",
+    "**/services/*",
+    "**/repositories/*",
+    "**/providers/*Provider",
+    "./*Controller",
+    "./*Service",
+    "./*Repository",
+    "./*Provider",
+    "!./Base*",
+    "!./I[A-Z]*",
+  ],
+  caseSensitive: true,
   message: "Depend on the interface. Only container.ts creates classes.",
 };
 

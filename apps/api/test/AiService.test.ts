@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AppError } from "../src/errors/app.error";
-import { AiService } from "../src/services/ai.service";
-import { FakeAiProvider } from "./fake-ai.provider";
+import { AppError } from "../src/errors/AppError";
+import { AiService } from "../src/services/AiService";
+import { FakeAiProvider } from "./FakeAiProvider";
 
 const REQUEST = { model: "m", messages: [{ role: "user" as const, content: "Hi" }], maxOutputTokens: 10 };
 

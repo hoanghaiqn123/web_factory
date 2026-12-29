@@ -3,4 +3,4 @@ export type {
   GenerateRequestDto,
   GenerateResponseDto,
   ListModelsResponseDto,
-} from "./ai.dto";
+} from "./AiDto";

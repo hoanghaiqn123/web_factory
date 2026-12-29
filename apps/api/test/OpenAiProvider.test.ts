@@ -1,8 +1,8 @@
 import OpenAI from "openai";
 import { describe, expect, it } from "vitest";
-import { AiErrorMapper } from "../src/providers/ai-error.mapper";
-import { OpenAiProvider } from "../src/providers/openai.provider";
-import { createFakeFetch } from "./fake-fetch";
+import { AiErrorMapper } from "../src/providers/AiErrorMapper";
+import { OpenAiProvider } from "../src/providers/OpenAiProvider";
+import { createFakeFetch } from "./FakeFetch";
 
 const REQUEST = {
   model: "gpt-6.3-astra",

@@ -1,8 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { AppError } from "../errors/app.error";
-import type { IAiErrorMapper } from "../interfaces/ai-error-mapper.interface";
-import type { IAppError } from "../interfaces/app-error.interface";
+import { AppError } from "../errors/AppError";
+import type { IAiErrorMapper } from "../interfaces/IAiErrorMapper";
+import type { IAppError } from "../interfaces/IAppError";
 
 export class AiErrorMapper implements IAiErrorMapper {
   toAppError(providerName: string, error: unknown): IAppError {

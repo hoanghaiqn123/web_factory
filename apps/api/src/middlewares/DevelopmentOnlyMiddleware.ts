@@ -1,6 +1,6 @@
 import type { Context, Next } from "hono";
-import { AppError } from "../errors/app.error";
-import type { IMiddleware } from "../interfaces/middleware.interface";
+import { AppError } from "../errors/AppError";
+import type { IMiddleware } from "../interfaces/IMiddleware";
 
 /**
  * There is no sign-in yet, so a deployed Worker would let anyone spend our AI credit.

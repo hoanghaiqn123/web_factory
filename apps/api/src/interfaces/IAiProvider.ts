@@ -1,4 +1,4 @@
-import type { AiModel, AiProviderId, AiRequest, AiResponse } from "../models/ai";
+import type { AiModel, AiProviderId, AiRequest, AiResponse } from "../models/Ai";
 
 /** One AI vendor. Every vendor is used through this interface only. */
 export interface IAiProvider {
