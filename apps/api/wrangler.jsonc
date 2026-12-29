@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "web-factory-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // `pnpm dev` overrides this with "development". See DevelopmentOnlyMiddleware.
+  "vars": { "ENVIRONMENT": "production" }
+}

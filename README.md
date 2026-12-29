@@ -128,6 +128,7 @@ Với trang 10 khối, chi phí quy về giá của 1 token input:
 | State của giao diện | Zustand |
 | BE | Cloudflare Workers, đề xuất dùng [Hono](https://hono.dev) để viết API |
 | Máy chủ MCP | TypeScript, chạy trên Cloudflare Workers |
+| Model AI | Claude, GPT và DeepSeek, người dùng chọn model trên giao diện |
 | DB | Cloudflare D1 (SQLite) |
 | Ảnh và file | Cloudflare R2 |
 
@@ -140,6 +141,24 @@ Các quy ước đi kèm:
 - **Khối được biên dịch một lần khi lưu vào thư viện.** StyleX tạo CSS lúc biên dịch, nên DB lưu cả mã nguồn lẫn JS và CSS đã biên dịch. Runtime chỉ việc tải về, không phải rebuild app.
 - **Khối và blueprint được định nghĩa bằng JSON Schema**, và máy chủ MCP dùng chung code kiểm tra với runtime. Nhờ vậy, blueprint được MCP chấp nhận cũng hợp lệ với runtime.
 - **Khóa phiên bản Astryx**, vì thư viện này còn ở bản beta.
+
+### Kết nối model AI
+
+Mỗi hãng có một class kế thừa `BaseAiProvider` và theo interface `IAiProvider`. `container.ts` chỉ tạo class cho hãng có API key, rồi truyền vào service. Muốn thêm hãng mới thì thêm một class và đăng ký ở đó, không phải sửa service.
+
+Danh sách model lấy trực tiếp từ API của từng hãng, nên model mới tự xuất hiện trên giao diện. Nếu một hãng lỗi, các hãng còn lại vẫn dùng được.
+
+API gọi model chỉ mở khi chạy trên máy cá nhân. Trước khi triển khai cần có đăng nhập, nếu không thì ai có địa chỉ cũng tiêu được tiền AI.
+
+## Chạy trên máy cá nhân
+
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env   # điền ít nhất một API key
+pnpm dev                                 # mở http://localhost:5173
+```
+
+Sau khi sửa `.env`, chạy lại `pnpm dev`.
 
 ## Triển khai trên Cloudflare
 
@@ -254,7 +273,6 @@ Code của khối chạy tách khỏi hệ thống chính, để lỗi hoặc co
 - **BE** của mỗi dự án chạy trong một Dynamic Worker riêng, chỉ nhận những tài nguyên được cấp. Mặc định chặn mạng, giới hạn thời gian CPU và số request gửi đi.
 - **Quyền được áp dụng theo dự án.** Quyền của dự án là tổng các quyền mà những khối trong đó đã khai báo. Các khối cùng dự án dùng chung sandbox, nên khối cần quyền nhạy cảm phải được người duyệt.
 
-## Trải nghiệm người dùng
 ## Trải nghiệm người dùng
 
 - **Xem trực tiếp:** trang bắt đầu từ màn hình trắng, wireframe hiện ra trước, rồi từng khối bay vào thay thế khi subagent làm xong.

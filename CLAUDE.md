@@ -9,7 +9,7 @@ Hai mục tiêu quyết định mọi lựa chọn, theo thứ tự:
 
 ## Trạng thái
 
-Đang ở giai đoạn 1 của lộ trình trong README. Chưa có code. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
+Đang ở giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Chưa làm bản thử biên dịch khối. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
 
 ## Cấu trúc dự kiến
 
@@ -43,4 +43,4 @@ Monorepo pnpm. Chỉ tạo thư mục khi giai đoạn hiện tại cần đến
 - Với code BE, sau khi test đạt thì chạy skill `refactor-be`, rồi chạy lại test. Chưa qua bước này thì chưa báo xong.
 - Khi một quyết định làm thay đổi thiết kế, cập nhật README trong cùng lần sửa.
 - Chỉ commit, push hoặc deploy khi được yêu cầu.
-- Không đưa secret vào code. Dùng `.dev.vars` khi chạy cục bộ và `wrangler secret` khi triển khai.
+- Không đưa secret vào code. Dùng `apps/api/.env` khi chạy cục bộ và `wrangler secret` khi triển khai.
