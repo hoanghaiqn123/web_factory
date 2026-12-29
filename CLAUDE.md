@@ -9,7 +9,7 @@ Hai mục tiêu quyết định mọi lựa chọn, theo thứ tự:
 
 ## Trạng thái
 
-Đang ở giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Bản thử biên dịch khối trên Workers đã đạt (`spikes/block-compile`). Đã có định dạng và code kiểm tra của khối, blueprint (`packages/schema`). Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
+Đang ở giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Bản thử biên dịch khối trên Workers đã đạt (`spikes/block-compile`). Đã có định dạng và code kiểm tra của khối, blueprint (`packages/schema`). Trang mẫu 3 khối đã chạy được với BE trong Dynamic Worker (`apps/api/examples`). Tiếp theo là máy chủ MCP. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
 
 ## Cấu trúc dự kiến
 
@@ -21,7 +21,8 @@ Monorepo pnpm. Chỉ tạo thư mục khi giai đoạn hiện tại cần đến
 | `apps/api` | Worker: API, điều phối agent, Durable Objects |
 | `apps/mcp` | Worker: máy chủ MCP |
 | `packages/schema` | JSON Schema, kiểu dữ liệu và code kiểm tra của khối và blueprint |
-| `packages/runtime` | Dựng trang từ blueprint, ghi luồng dữ liệu |
+| `packages/compiler` | Biên dịch khối và ghép CSS, chạy được trên Workers |
+| `packages/runtime` | Hiển thị trang và chạy luồng BE. `pnpm build:runtime` tạo `dist`, các lệnh ở thư mục gốc tự chạy bước này |
 | `packages/blocks` | Mã nguồn các khối ban đầu, chia `fe/` và `be/` |
 | `packages/exporter` | Xuất mã nguồn (giai đoạn 5) |
 

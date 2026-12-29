@@ -6,6 +6,8 @@ paths:
 
 # Quy tắc cho khối
 
+- Mỗi phiên bản nằm trong thư mục `fe/<tên>/v<số>/` hoặc `be/<tên>/v<số>/`, gồm `manifest.json`, đúng một file mã nguồn có `export default`, và test.
+- Khối FE chỉ import React, Astryx và StyleX. Khối BE chỉ import kiểu từ `@web-factory/blocks/contracts`.
 - Tên khối có dạng `fe.<tên>@<phiên bản>` hoặc `be.<tên>@<phiên bản>`, ví dụ `fe.hero@1`.
 - Mỗi khối có đủ: mô tả ngắn, `props`, cổng vào và ra có kiểu, quyền cần dùng, mã nguồn và test.
 - Mô tả viết bằng tiếng Anh, tối đa hai câu và 200 ký tự, nói khối làm gì và dùng khi nào. Agent đọc phần này ở mỗi lần tìm, nên mỗi chữ thừa đều tốn token.

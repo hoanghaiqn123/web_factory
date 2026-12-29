@@ -1,0 +1,15 @@
+{
+  "id": "fe.hero@1",
+  "description": "Large banner with a title and an optional subtitle. Use at the top of a page.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "subtitle": { "type": "string" },
+      "align": { "type": "string", "enum": ["start", "center"], "default": "center" }
+    },
+    "required": ["title"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

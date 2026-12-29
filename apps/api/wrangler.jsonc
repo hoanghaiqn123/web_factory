@@ -5,5 +5,12 @@
   "compatibility_date": "2026-12-15",
   "compatibility_flags": ["nodejs_compat"],
   // `pnpm dev` overrides this with "development". See DevelopmentOnlyMiddleware.
-  "vars": { "ENVIRONMENT": "production" }
+  "vars": { "ENVIRONMENT": "production" },
+  // Shared libraries for previews. Requests to these files are free and do not run the Worker.
+  "assets": { "directory": "../../packages/runtime/dist/assets" },
+  // Replace the id with a real one before the first deployment.
+  "d1_databases": [{ "binding": "DB", "database_name": "web-factory", "database_id": "local-only" }],
+  "worker_loaders": [{ "binding": "LOADER" }],
+  "durable_objects": { "bindings": [{ "name": "PROJECT_DATABASES", "class_name": "ProjectDatabase" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProjectDatabase"] }]
 }

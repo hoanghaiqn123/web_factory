@@ -162,6 +162,14 @@ pnpm dev                                 # mở http://localhost:5173
 
 Sau khi sửa `.env`, chạy lại `pnpm dev`.
 
+Để xem trang mẫu, giữ `pnpm dev` đang chạy rồi mở terminal khác:
+
+```bash
+pnpm seed   # nạp các khối và dự án mẫu, rồi in ra địa chỉ để mở
+```
+
+Khối đã nạp thì không bị ghi đè. Muốn nạp lại từ đầu, tắt `pnpm dev`, xóa `apps/api/.wrangler/state` rồi chạy lại hai lệnh trên. Việc này xóa cả dữ liệu của các dự án trên máy.
+
 ## Triển khai trên Cloudflare
 
 | Thành phần | Dịch vụ | Lý do |
@@ -238,6 +246,11 @@ Kiểu của `props` và cổng viết bằng một phần nhỏ của JSON Sche
 
 Mô tả khối và thông báo lỗi viết bằng tiếng Anh, vì người đọc là model AI và tiếng Anh tốn ít token hơn.
 
+Cách các cổng thành code:
+
+- **Khối FE** là một component React. `props` và cổng vào đều thành prop; cổng ra `submit` thành prop `onSubmit`, trả về Promise và báo lỗi khi BE thất bại.
+- **Khối BE** là một class. Mỗi cổng vào là một phương thức, trả về dữ liệu cho các cổng ra. Khối cần bảng thì khai báo trong `createSchema`.
+
 ### Blueprint
 
 Blueprint mô tả toàn bộ trang web. Mỗi subagent viết phần của mình, hệ thống ghép lại thành một blueprint hoàn chỉnh. AI chỉ phải viết code khi thư viện thiếu khối. Ví dụ, một trang có form đăng ký nhận tin và lưu email vào DB:
@@ -247,7 +260,7 @@ Blueprint mô tả toàn bộ trang web. Mỗi subagent viết phần của mìn
   "blocks": [
     { "id": "hero", "use": "fe.hero@1", "props": { "title": "Cà phê Sớm Mai" } },
     { "id": "form", "use": "fe.email-form@1", "props": { "button": "Đăng ký" } },
-    { "id": "save", "use": "be.db-insert@1", "props": { "table": "subscribers" } }
+    { "id": "save", "use": "be.db-insert@1", "props": { "table": "subscribers", "columns": ["email"] } }
   ],
   "pages": [
     { "path": "/", "blocks": ["hero", "form"] }
@@ -283,6 +296,13 @@ Cả FE và BE của trang web chạy thật trên Web Factory. Runtime ghi lạ
 
 Mật khẩu, token và dữ liệu nhạy cảm được che trước khi ghi lại.
 
+Một lần gửi dữ liệu đi như sau:
+
+1. Khối FE phát dữ liệu ở cổng ra. Trình duyệt gửi tên cổng và dữ liệu về Worker chính.
+2. Worker chính chỉ nhận cổng ra của khối FE và kiểm tra kiểu dữ liệu, nên người ngoài không gọi thẳng được khối BE.
+3. Dynamic Worker của dự án chạy lần lượt mọi khối BE trong cùng một lần gọi, để chỉ tính tiền một request.
+4. Dữ liệu tới các cổng vào của khối FE được trả về và hiển thị.
+
 ### Xuất mã nguồn
 
 Khi trang web đã chạy đúng, người dùng xuất ra một dự án TypeScript hoàn chỉnh gồm React, BE chạy trên Workers, file cấu hình `wrangler` và migration của D1. Dự án này không cần Web Factory và triển khai lên Cloudflare bằng `wrangler deploy`.
@@ -296,7 +316,7 @@ Khi trang web đã chạy đúng, người dùng xuất ra một dự án TypeSc
 
 Code của khối chạy tách khỏi hệ thống chính, để lỗi hoặc code độc hại không ảnh hưởng đến Web Factory và dự án khác.
 
-- **FE** chạy trong `iframe` có `sandbox`, trên domain riêng.
+- **FE** được cách ly bằng CSP `sandbox`: không đọc được cookie hay bộ nhớ của Web Factory, và chỉ gửi được yêu cầu tới BE của chính dự án. Khi triển khai, đặt trên domain riêng.
 - **BE** của mỗi dự án chạy trong một Dynamic Worker riêng, chỉ nhận những tài nguyên được cấp. Mặc định chặn mạng, giới hạn thời gian CPU và số request gửi đi.
 - **Quyền được áp dụng theo dự án.** Quyền của dự án là tổng các quyền mà những khối trong đó đã khai báo. Các khối cùng dự án dùng chung sandbox, nên khối cần quyền nhạy cảm phải được người duyệt.
 

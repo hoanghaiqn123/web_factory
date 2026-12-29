@@ -1,0 +1,37 @@
+import { blueprintSchema, parseBlueprint } from "@web-factory/schema";
+import type { Blueprint } from "@web-factory/schema";
+import { AppError } from "../errors/AppError";
+import type { IBlockRepository } from "../interfaces/IBlockRepository";
+import type { IProjectRepository } from "../interfaces/IProjectRepository";
+import type { IProjectService } from "../interfaces/IProjectService";
+import type { LibraryBlock, Project } from "../models/Library";
+
+export class ProjectService implements IProjectService {
+  constructor(
+    private readonly projectRepository: IProjectRepository,
+    private readonly blockRepository: IBlockRepository,
+  ) {}
+
+  async saveBlueprint(id: string, input: unknown): Promise<void> {
+    // The structure has to be right before the block ids can be read. parseBlueprint reports it when it is not.
+    const structure = blueprintSchema.safeParse(input);
+    const library = await this.findLibrary(structure.success ? structure.data : undefined);
+    const manifests = new Map([...library].map(([blockId, { manifest }]) => [blockId, manifest]));
+
+    const result = parseBlueprint(input, manifests);
+    if (!result.ok) throw new AppError("invalid_blueprint", 400, "Blueprint không hợp lệ.", { details: result.errors });
+    await this.projectRepository.save(id, result.value);
+  }
+
+  async load(id: string): Promise<Project> {
+    const blueprint = await this.projectRepository.findBlueprint(id);
+    if (!blueprint) throw new AppError("project_not_found", 404, `Không có dự án "${id}".`);
+    return { id, blueprint, library: await this.findLibrary(blueprint) };
+  }
+
+  private async findLibrary(blueprint: Blueprint | undefined): Promise<Map<string, LibraryBlock>> {
+    const ids = [...new Set(blueprint?.blocks.map(({ use }) => use))];
+    const blocks = ids.length > 0 ? await this.blockRepository.findByIds(ids) : [];
+    return new Map(blocks.map((block) => [block.manifest.id, block]));
+  }
+}

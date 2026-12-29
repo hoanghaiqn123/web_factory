@@ -1,0 +1,14 @@
+CREATE TABLE blocks (
+  id TEXT PRIMARY KEY,
+  manifest TEXT NOT NULL,
+  source TEXT NOT NULL,
+  js TEXT NOT NULL,
+  css_rules TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE projects (
+  id TEXT PRIMARY KEY,
+  blueprint TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

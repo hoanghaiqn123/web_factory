@@ -1,0 +1,106 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { unstable_startWorker } from "wrangler";
+import { NEWSLETTER } from "./LibraryFixtures";
+
+const run = promisify(execFile);
+const ROOT = join(import.meta.dirname, "..");
+const BLOCKS = join(ROOT, "../../packages/blocks");
+const SOURCES = ["fe/hero/v1/Hero.tsx", "fe/email-form/v1/EmailForm.tsx", "be/db-insert/v1/DbInsert.ts"];
+
+/** Runs the real Worker with D1, a Durable Object and a Dynamic Worker, on an empty local database. */
+describe("preview on a real Worker", () => {
+  let worker: Awaited<ReturnType<typeof unstable_startWorker>>;
+  let folder: string;
+
+  const send = async (method: string, path: string, body?: unknown) => {
+    const response = await worker.fetch(`http://localhost${path}`, { method, ...(body !== undefined && { body: JSON.stringify(body) }) });
+    const text = await response.text();
+    return { status: response.status, headers: response.headers, text, json: () => JSON.parse(text) as unknown };
+  };
+  const submit = (project: string, data: unknown) => send("POST", `/preview/${project}/_/flows`, { from: "form.submit", data });
+
+  beforeAll(async () => {
+    folder = await mkdtemp(join(tmpdir(), "web-factory-"));
+    const persist = join(folder, "state");
+    await run("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--local", "--persist-to", persist], { cwd: ROOT, env: { ...process.env, CI: "true" } });
+    worker = await unstable_startWorker({
+      config: join(ROOT, "wrangler.jsonc"),
+      envFiles: [],
+      bindings: { ENVIRONMENT: { type: "plain_text", value: "development" } },
+      dev: { persist, logLevel: "error", inspector: false, watch: false, server: { port: 0 } },
+    });
+    for (const path of SOURCES) {
+      const manifest: unknown = JSON.parse(await readFile(join(BLOCKS, path, "../manifest.json"), "utf8"));
+      const { status, text } = await send("POST", "/api/blocks", { manifest, source: await readFile(join(BLOCKS, path), "utf8") });
+      expect(status, text).toBe(201);
+    }
+    for (const project of ["shop", "cafe"]) {
+      expect((await send("PUT", `/api/projects/${project}/blueprint`, NEWSLETTER)).status).toBe(200);
+    }
+  }, 60_000);
+
+  afterAll(async () => {
+    await worker?.dispose();
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  it("does not replace a published block", async () => {
+    const manifest: unknown = JSON.parse(await readFile(join(BLOCKS, "fe/hero/v1/manifest.json"), "utf8"));
+    expect((await send("POST", "/api/blocks", { manifest, source: "export default () => null;" })).status).toBe(409);
+    expect((await send("GET", "/preview/_/blocks/fe.hero@1.js")).text).toContain("Heading");
+  });
+
+  it("serves the page, its styles and its blocks", async () => {
+    const page = await send("GET", "/preview/shop/");
+    expect(page.text).toContain("Cà phê Sớm Mai");
+    expect(page.headers.get("content-security-policy")).toContain("sandbox allow-scripts allow-forms;");
+    expect((await send("GET", "/preview/shop/_/styles.css")).text).toContain("@layer reset, astryx-base, astryx-theme, block.priority1");
+    expect((await send("GET", "/preview/_/blocks/fe.hero@1.js")).headers.get("access-control-allow-origin")).toBe("*");
+    expect((await send("GET", "/preview/shop/missing")).status).toBe(404);
+    expect((await send("GET", "/preview/none/")).status).toBe(404);
+  });
+
+  it("saves each project in its own database", async () => {
+    const saved = (id: number) => ({ deliveries: [{ to: "form.status", data: { ok: true, id } }] });
+    expect((await submit("shop", { email: "a@example.com" })).json()).toEqual(saved(1));
+    expect((await submit("shop", { email: "b@example.com" })).json()).toEqual(saved(2));
+    expect((await submit("cafe", { email: "c@example.com" })).json()).toEqual(saved(1));
+  });
+
+  it("rejects wrong and oversized data", async () => {
+    expect((await submit("shop", { email: 1 })).status).toBe(400);
+    expect((await submit("shop", { email: "a".repeat(200_000) })).status).toBe(413);
+  });
+
+  it("runs block code without network access and gives it only the database", async () => {
+    const source = `export default class Probe {
+      constructor(props, services) { this.services = services; }
+      async input() {
+        const isBlocked = await fetch("https://example.com").then(() => false, () => true);
+        return { result: { ok: isBlocked && Object.keys(this.services).join() === "db" } };
+      }
+    }`;
+    const anything = { type: "object", properties: {} };
+    const result = { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"] };
+    const manifest = {
+      id: "be.probe@1",
+      description: "Test.",
+      props: anything,
+      ports: { in: { input: anything }, out: { result } },
+      permissions: [],
+    };
+    expect((await send("POST", "/api/blocks", { manifest, source })).status).toBe(201);
+    const blueprint = {
+      blocks: [{ id: "form", use: "fe.email-form@1" }, { id: "probe", use: "be.probe@1" }],
+      pages: [{ path: "/", blocks: ["form"] }],
+      connections: [{ from: "form.submit", to: "probe.input" }, { from: "probe.result", to: "form.status" }],
+    };
+    expect((await send("PUT", "/api/projects/probe/blueprint", blueprint)).status).toBe(200);
+    expect((await submit("probe", { email: "a@example.com" })).json()).toEqual({ deliveries: [{ to: "form.status", data: { ok: true } }] });
+  });
+});

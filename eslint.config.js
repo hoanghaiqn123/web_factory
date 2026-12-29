@@ -30,6 +30,11 @@ export default tseslint.config(
     rules: { "import-x/no-cycle": "error", "max-classes-per-file": ["error", 1] },
   },
   {
+    // Small stand-ins next to the test that uses them.
+    files: ["**/test/**"],
+    rules: { "max-classes-per-file": "off", "@typescript-eslint/no-extraneous-class": "off" },
+  },
+  {
     // See .claude/rules/backend-oop.md
     files: BE_FILES,
     ignores: ["**/container.ts", "**/*.test.ts"],

@@ -1,0 +1,16 @@
+{
+  "blocks": [
+    { "id": "hero", "use": "fe.hero@1", "props": { "title": "Cà phê Trung Nguyên", "subtitle": "Để lại email để nhận ưu đãi khai trương." } },
+    {
+      "id": "form",
+      "use": "fe.email-form@1",
+      "props": { "button": "Đăng ký", "success": "Cảm ơn bạn đã đăng ký!", "failure": "Có lỗi, bạn thử lại nhé." }
+    },
+    { "id": "save", "use": "be.db-insert@1", "props": { "table": "subscribers", "columns": ["email"] } }
+  ],
+  "pages": [{ "path": "/", "blocks": ["hero", "form"] }],
+  "connections": [
+    { "from": "form.submit", "to": "save.input" },
+    { "from": "save.result", "to": "form.status" }
+  ]
+}

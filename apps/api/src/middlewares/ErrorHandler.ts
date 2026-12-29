@@ -6,7 +6,9 @@ import type { IErrorHandler } from "../interfaces/IErrorHandler";
 export class ErrorHandler implements IErrorHandler {
   handle(error: Error, context: Context): Response {
     if (error instanceof AppError) {
-      const body: ErrorResponseDto = { error: { code: error.code, message: error.message } };
+      const body: ErrorResponseDto = {
+        error: { code: error.code, message: error.message, ...(error.details && { details: error.details }) },
+      };
       return context.json(body, error.status);
     }
 

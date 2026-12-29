@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023", "ESNext.Array", "DOM", "DOM.Iterable"], "jsx": "react-jsx", "types": ["node"], "resolveJsonModule": true },
+  "include": ["contracts", "fe", "be", "test", "vitest.config.ts"]
+}

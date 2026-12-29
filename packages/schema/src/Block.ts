@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toHandlerName } from "./Names";
 import { toSchemaErrors } from "./SchemaError";
 import type { CheckResult, SchemaError } from "./SchemaError";
 import { objectTypeSchema, toValidator, valueTypeSchema } from "./ValueType";
@@ -30,10 +31,20 @@ export function parseBlockManifest(input: unknown): CheckResult<BlockManifest> {
   const { props, ports } = result.data;
   const errors = [
     ...findTypeErrors(props, "props"),
+    ...findNameClashes(result.data),
     ...Object.entries(ports.in).flatMap(([name, type]) => findTypeErrors(type, `ports.in.${name}`)),
     ...Object.entries(ports.out).flatMap(([name, type]) => findTypeErrors(type, `ports.out.${name}`)),
   ];
   return errors.length > 0 ? { ok: false, errors } : { ok: true, value: result.data };
+}
+
+/** An FE block receives its props, in ports and out ports together as React props, so names must differ. */
+function findNameClashes({ id, props, ports }: BlockManifest): SchemaError[] {
+  if (!id.startsWith("fe.")) return [];
+  const portNames = [...Object.keys(ports.in), ...Object.keys(ports.out).map(toHandlerName)];
+  return portNames
+    .filter((name, index) => Object.hasOwn(props.properties, name) || portNames.indexOf(name) !== index)
+    .map((name) => ({ path: "ports", message: `React prop "${name}" is used twice. Rename the port or the prop` }));
 }
 
 /** Finds rules the structure alone cannot express: defaults that do not fit, and required names that do not exist. */
@@ -55,6 +66,12 @@ function findTypeErrors(type: ValueType, path: string): SchemaError[] {
     }
   }
   return errors;
+}
+
+/** Checks data that is about to go through a port. */
+export function checkPortData(type: ValueType, data: unknown): CheckResult<unknown> {
+  const result = toValidator(type).safeParse(data);
+  return result.success ? { ok: true, value: result.data } : { ok: false, errors: toSchemaErrors(result.error) };
 }
 
 /** Checks the props written by an agent and fills in the defaults it left out. */

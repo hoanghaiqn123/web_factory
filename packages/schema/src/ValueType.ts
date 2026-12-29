@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+/** Safe to use as a table or column name in SQL. */
+const IDENTIFIER = /^[a-z][a-z0-9_]{0,62}$/;
 const PROPERTY_NAME = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
 export type ObjectType = {
@@ -11,10 +13,10 @@ export type ObjectType = {
 
 /** Describes a prop or a port. A small subset of JSON Schema, so models already know the syntax. */
 export type ValueType = { description?: string | undefined; default?: unknown } & (
-  | { type: "string"; enum?: string[] | undefined }
+  | { type: "string"; enum?: string[] | undefined; format?: "identifier" | undefined }
   | { type: "number" | "integer"; minimum?: number | undefined; maximum?: number | undefined }
   | { type: "boolean" }
-  | { type: "array"; items: ValueType }
+  | { type: "array"; items: ValueType; minItems?: number | undefined }
   | ObjectType
 );
 
@@ -22,7 +24,12 @@ const common = { description: z.string().max(120).optional(), default: z.unknown
 
 export const valueTypeSchema: z.ZodType<ValueType> = z.lazy(() =>
   z.discriminatedUnion("type", [
-    z.strictObject({ ...common, type: z.literal("string"), enum: z.array(z.string()).min(1).optional() }),
+    z.strictObject({
+      ...common,
+      type: z.literal("string"),
+      enum: z.array(z.string()).min(1).optional(),
+      format: z.literal("identifier").optional(),
+    }),
     z.strictObject({
       ...common,
       type: z.enum(["number", "integer"]),
@@ -30,7 +37,12 @@ export const valueTypeSchema: z.ZodType<ValueType> = z.lazy(() =>
       maximum: z.number().optional(),
     }),
     z.strictObject({ ...common, type: z.literal("boolean") }),
-    z.strictObject({ ...common, type: z.literal("array"), items: valueTypeSchema }),
+    z.strictObject({
+      ...common,
+      type: z.literal("array"),
+      items: valueTypeSchema,
+      minItems: z.int().positive().optional(),
+    }),
     objectTypeSchema.extend(common),
   ]),
 );
@@ -50,7 +62,9 @@ export function toValidator(type: ValueType): z.ZodType {
 function baseValidator(type: ValueType): z.ZodType {
   switch (type.type) {
     case "string":
-      return type.enum ? z.enum(type.enum) : z.string();
+      if (type.enum) return z.enum(type.enum);
+      if (type.format) return z.string().regex(IDENTIFIER, 'Must look like "order_items"');
+      return z.string();
     case "number":
     case "integer": {
       const number = type.type === "integer" ? z.int() : z.number();
@@ -59,7 +73,7 @@ function baseValidator(type: ValueType): z.ZodType {
     case "boolean":
       return z.boolean();
     case "array":
-      return z.array(toValidator(type.items));
+      return z.array(toValidator(type.items)).min(type.minItems ?? 0);
     case "object":
       return objectValidator(type);
   }

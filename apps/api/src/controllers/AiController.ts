@@ -1,8 +1,7 @@
 import type { Context } from "hono";
-import { z } from "zod";
 import { generateRequestSchema } from "../dtos/AiDto";
 import type { GenerateResponseDto, ListModelsResponseDto } from "../dtos/AiDto";
-import { AppError } from "../errors/AppError";
+import { parseBody } from "../dtos/ParseInput";
 import type { IAiController } from "../interfaces/IAiController";
 import type { IAiService } from "../interfaces/IAiService";
 
@@ -15,12 +14,7 @@ export class AiController implements IAiController {
   }
 
   async generate(context: Context): Promise<Response> {
-    const input = generateRequestSchema.safeParse(await context.req.json().catch(() => undefined));
-    if (!input.success) {
-      throw new AppError("invalid_request", 400, z.prettifyError(input.error));
-    }
-
-    const { provider, ...request } = input.data;
+    const { provider, ...request } = await parseBody(context.req, generateRequestSchema);
     const body: GenerateResponseDto = await this.aiService.generate(provider, request);
     return context.json(body);
   }

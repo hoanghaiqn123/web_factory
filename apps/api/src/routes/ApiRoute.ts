@@ -1,13 +1,11 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../AppEnv";
-import { createContainer } from "../container";
 import { aiRoute } from "./AiRoute";
+import { blockRoute } from "./BlockRoute";
+import { projectRoute } from "./ProjectRoute";
 
 export const apiRoute = new Hono<AppEnv>();
 
-apiRoute.use("*", async (context, next) => {
-  context.set("container", createContainer(context.env));
-  await next();
-});
-
 apiRoute.route("/ai", aiRoute);
+apiRoute.route("/blocks", blockRoute);
+apiRoute.route("/projects", projectRoute);

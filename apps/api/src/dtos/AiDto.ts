@@ -1,3 +1,4 @@
+import type { SchemaError } from "@web-factory/schema";
 import { z } from "zod";
 import { AI_PROVIDER_IDS } from "../models/Ai";
 import type { AiProviderModels, AiResponse } from "../models/Ai";
@@ -18,4 +19,4 @@ export const generateRequestSchema = z.object({
 export type GenerateRequestDto = z.input<typeof generateRequestSchema>;
 export type GenerateResponseDto = AiResponse;
 export type ListModelsResponseDto = { providers: AiProviderModels[] };
-export type ErrorResponseDto = { error: { code: string; message: string } };
+export type ErrorResponseDto = { error: { code: string; message: string; details?: SchemaError[] } };

@@ -1,0 +1,23 @@
+{
+  "id": "be.db-insert@1",
+  "description": "Saves one row to a table, creating the table if needed. Columns must match the names in the incoming data.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "table": { "type": "string", "format": "identifier" },
+      "columns": { "type": "array", "items": { "type": "string", "format": "identifier" }, "minItems": 1 }
+    },
+    "required": ["table", "columns"]
+  },
+  "ports": {
+    "in": { "input": { "type": "object", "properties": {} } },
+    "out": {
+      "result": {
+        "type": "object",
+        "properties": { "ok": { "type": "boolean" }, "id": { "type": "integer" } },
+        "required": ["ok", "id"]
+      }
+    }
+  },
+  "permissions": ["db"]
+}

@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { ProjectService } from "../src/services/ProjectService";
+import { FakeBlockRepository } from "./FakeBlockRepository";
+import { FakeProjectRepository } from "./FakeProjectRepository";
+import { LIBRARY, NEWSLETTER } from "./LibraryFixtures";
+
+describe("ProjectService", () => {
+  const projects = new FakeProjectRepository();
+  const service = new ProjectService(projects, new FakeBlockRepository(LIBRARY));
+
+  it("saves a valid blueprint and loads it with its blocks", async () => {
+    await service.saveBlueprint("shop", NEWSLETTER);
+    const project = await service.load("shop");
+    expect(project.blueprint).toEqual(NEWSLETTER);
+    expect([...project.library.keys()]).toEqual(["fe.hero@1", "fe.email-form@1", "be.db-insert@1"]);
+  });
+
+  it("does not save an invalid blueprint", async () => {
+    const blocks = [{ id: "hero", use: "fe.other@1" }];
+    await expect(service.saveBlueprint("bad", { blocks, pages: [] })).rejects.toMatchObject({
+      code: "invalid_blueprint",
+      details: [{ path: "blocks.hero.use" }],
+    });
+    await expect(service.saveBlueprint("bad", undefined)).rejects.toMatchObject({ code: "invalid_blueprint" });
+    await expect(service.load("bad")).rejects.toMatchObject({ code: "project_not_found", status: 404 });
+  });
+});

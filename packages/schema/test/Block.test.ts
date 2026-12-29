@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { blockManifestSchema, blueprintSchema, parseBlockManifest, resolveProps } from "../src";
+import { blockManifestSchema, blueprintSchema, checkPortData, parseBlockManifest, resolveProps } from "../src";
 import type { CheckResult } from "../src";
 import { DB_INSERT, EMAIL_FORM, HERO } from "./Fixtures";
 
@@ -31,6 +31,27 @@ describe("parseBlockManifest", () => {
       "props.properties.size.default",
     ]);
   });
+});
+
+describe("name clashes", () => {
+  const ports = { in: { title: { type: "string" } }, out: { submit: { type: "string" } } };
+
+  it("rejects an FE port that becomes the same React prop as another name", () => {
+    expect(pathsOf(parseBlockManifest({ ...HERO, ports }))).toEqual(["ports"]);
+    const props = { type: "object", properties: { onSubmit: { type: "string" } } };
+    expect(pathsOf(parseBlockManifest({ ...HERO, props, ports }))).toEqual(["ports"]);
+  });
+
+  it("allows the same names in a BE block", () => {
+    expect(parseBlockManifest({ ...HERO, id: "be.hero@1", ports }).ok).toBe(true);
+  });
+});
+
+it("checks port data, identifiers and list length", () => {
+  const columns = { type: "array", items: { type: "string", format: "identifier" }, minItems: 1 } as const;
+  expect(checkPortData(columns, ["email"])).toEqual({ ok: true, value: ["email"] });
+  expect(checkPortData(columns, []).ok).toBe(false);
+  expect(pathsOf(checkPortData(columns, ['a"; DROP TABLE x']))).toEqual(["0"]);
 });
 
 describe("resolveProps", () => {

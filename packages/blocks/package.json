@@ -1,0 +1,28 @@
+{
+  "name": "@web-factory/blocks",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contracts": "./contracts/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --configLoader runner"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.36",
+    "@stylexjs/stylex": "0.19.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@web-factory/compiler": "workspace:*",
+    "@web-factory/schema": "workspace:*",
+    "happy-dom": "^21.0.4"
+  }
+}

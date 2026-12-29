@@ -1,0 +1,32 @@
+{
+  "name": "@web-factory/runtime",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./backend-code": "./dist/BackendCode.js",
+    "./import-map": "./dist/assets/import-map.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "pnpm build && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.36",
+    "@astryxdesign/theme-neutral": "0.7.36",
+    "@stylexjs/stylex": "0.19.2",
+    "@web-factory/blocks": "workspace:*",
+    "@web-factory/schema": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4"
+  }
+}
