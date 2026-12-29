@@ -6,6 +6,8 @@ import { projectRoute } from "./ProjectRoute";
 
 export const apiRoute = new Hono<AppEnv>();
 
+apiRoute.use("*", (context, next) => context.get("container").localOrigin.handle(context, next));
+
 apiRoute.route("/ai", aiRoute);
 apiRoute.route("/blocks", blockRoute);
 apiRoute.route("/projects", projectRoute);

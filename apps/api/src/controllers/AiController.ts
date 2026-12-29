@@ -15,7 +15,8 @@ export class AiController implements IAiController {
 
   async generate(context: Context): Promise<Response> {
     const { provider, ...request } = await parseBody(context.req, generateRequestSchema);
-    const body: GenerateResponseDto = await this.aiService.generate(provider, request);
+    const { text, stopReason, usage } = await this.aiService.generate(provider, request);
+    const body: GenerateResponseDto = { text, stopReason, usage };
     return context.json(body);
   }
 }

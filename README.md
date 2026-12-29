@@ -4,7 +4,7 @@ Mô tả trang web bạn muốn, AI ghép các khối code có sẵn thành mộ
 
 **Mục tiêu:** giảm tối đa chi phí token khi làm một ứng dụng mới, và giữ chi phí triển khai trên Cloudflare ở mức thấp nhất.
 
-> **Trạng thái:** đang thiết kế, chưa có code chạy được. Kiến trúc agent và các ví dụ về blueprint, khối, công cụ MCP bên dưới là bản đề xuất và có thể thay đổi.
+> **Trạng thái:** đang ở giai đoạn 1. Một agent đã tạo được trang chạy thật từ mô tả, với thư viện mới có 3 khối. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
 
 ## Vì sao tốn ít token hơn
 
@@ -127,7 +127,7 @@ Với trang 10 khối, chi phí quy về giá của 1 token input:
 | Dữ liệu từ server, định tuyến, bảng, form | TanStack (Query, Router, Table, Form) |
 | State của giao diện | Zustand |
 | BE | Cloudflare Workers, đề xuất dùng [Hono](https://hono.dev) để viết API |
-| Máy chủ MCP | TypeScript, chạy trên Cloudflare Workers |
+| Máy chủ MCP | TypeScript, nằm trong Worker API tại `/mcp/<mã dự án>` |
 | Model AI | Claude, GPT và DeepSeek, người dùng chọn model trên giao diện |
 | DB | Cloudflare D1 (SQLite) |
 | Ảnh và file | Cloudflare R2 |
@@ -166,6 +166,12 @@ Sau khi sửa `.env`, chạy lại `pnpm dev`.
 
 ```bash
 pnpm seed   # nạp các khối và dự án mẫu, rồi in ra địa chỉ để mở
+```
+
+Sau khi nạp khối, nhập mô tả ở `http://localhost:5173` rồi bấm "Tạo trang". Muốn một AI khác, như Claude Code, tự ghép trang thì nối nó vào MCP:
+
+```bash
+claude mcp add --transport http web-factory http://localhost:8787/mcp/my-site   # trang ở /preview/my-site/
 ```
 
 Khối đã nạp thì không bị ghi đè. Muốn nạp lại từ đầu, tắt `pnpm dev`, xóa `apps/api/.wrangler/state` rồi chạy lại hai lệnh trên. Việc này xóa cả dữ liệu của các dự án trên máy.
@@ -278,11 +284,15 @@ Blueprint cũng cung cấp dữ liệu cho hoạt ảnh dựng trang (`blocks`, 
 
 | Công cụ | Chức năng |
 |---|---|
-| `design_blocks` | Lưu thiết kế các khối trống, hiện wireframe và để hệ thống tạo subagent |
-| `search_blocks` | Tìm khối theo nhu cầu, trả về danh sách mô tả ngắn |
-| `get_block` | Xem cấu hình và các cổng của một khối |
-| `apply_blueprint` | Tạo hoặc sửa từng phần blueprint, trả về lỗi nếu có |
-| `propose_block` | Gửi khối mới khi thư viện chưa có khối phù hợp |
+| `search_blocks` | Tìm khối cho nhiều phần của trang trong một lần gọi. Trả về mô tả ngắn, cấu hình và các cổng, tối đa 20 khối |
+| `apply_blueprint` | Tạo hoặc sửa từng phần blueprint, rồi kiểm tra và lưu. Trả về `ok` hoặc danh sách lỗi |
+| `design_blocks` (giai đoạn 2) | Lưu thiết kế các khối trống, hiện wireframe và để hệ thống tạo subagent |
+| `propose_block` (giai đoạn 2) | Gửi khối mới khi thư viện chưa có khối phù hợp |
+
+- **Không có công cụ xem riêng từng khối.** Mô tả một khối chỉ khoảng 200–300 ký tự, nên trả về luôn trong kết quả tìm kiếm để bớt một lượt gọi model.
+- **Blueprint có lỗi được giữ làm bản nháp**, nên AI chỉ gửi lại phần sai.
+- **Lưu thành công là dừng.** Agent không gọi model thêm một lượt chỉ để nói đã xong.
+- **Agent trong ứng dụng gọi thẳng các công cụ này**, không qua mạng. Máy chủ MCP dành cho AI bên ngoài và dùng chung code.
 
 ## Chạy, debug và xuất mã nguồn
 

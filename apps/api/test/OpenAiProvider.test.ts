@@ -27,8 +27,9 @@ describe("OpenAiProvider", () => {
   it("returns the text and does not count cached tokens twice", async () => {
     const { provider, requests } = createProvider(200, ANSWER);
 
-    expect(await provider.generate(REQUEST)).toEqual({
+    expect(await provider.generate(REQUEST)).toMatchObject({
       text: "Hello",
+      toolCalls: [],
       stopReason: "completed",
       usage: { inputTokens: 15, cacheReadTokens: 30, cacheWriteTokens: 5, outputTokens: 9 },
     });

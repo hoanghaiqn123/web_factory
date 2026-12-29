@@ -41,8 +41,9 @@ describe("ClaudeProvider", () => {
   it("returns the text and usage of a streamed answer", async () => {
     const { provider, requests } = createProvider(200, createStream("end_turn"), "text/event-stream");
 
-    expect(await provider.generate(REQUEST)).toEqual({
+    expect(await provider.generate(REQUEST)).toMatchObject({
       text: "Hello",
+      toolCalls: [],
       stopReason: "completed",
       usage: { inputTokens: 5, cacheReadTokens: 40, cacheWriteTokens: 7, outputTokens: 9 },
     });

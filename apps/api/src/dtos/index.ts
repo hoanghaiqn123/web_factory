@@ -4,3 +4,4 @@ export type {
   GenerateResponseDto,
   ListModelsResponseDto,
 } from "./AiDto";
+export type { BuildSiteRequestDto, BuildSiteResponseDto } from "./BuildSiteDto";

@@ -24,4 +24,17 @@ describe("ProjectService", () => {
     await expect(service.saveBlueprint("bad", undefined)).rejects.toMatchObject({ code: "invalid_blueprint" });
     await expect(service.load("bad")).rejects.toMatchObject({ code: "project_not_found", status: 404 });
   });
+
+  it("keeps a wrong change as a draft, so that the next change only holds the fix", async () => {
+    const { blocks, pages, connections } = NEWSLETTER;
+    const [first, ...others] = blocks;
+    if (!first) throw new Error("The example has no blocks.");
+    const errors = await service.patchBlueprint("draft", { blocks: [{ ...first, use: "fe.other@1" }, ...others], pages, connections });
+    expect(errors.map(({ path }) => path)).toContain(`blocks.${first.id}.use`);
+    await expect(service.load("draft")).rejects.toMatchObject({ code: "project_not_found" });
+
+    expect(await service.patchBlueprint("draft", { blocks: [{ id: first.id, use: first.use }] })).toEqual([]);
+    expect((await service.load("draft")).blueprint).toEqual(NEWSLETTER);
+    expect(projects.drafts.size).toBe(0);
+  });
 });

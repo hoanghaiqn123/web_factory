@@ -9,9 +9,9 @@ import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { useGenerate } from "../api/ai";
 import type { ModelChoice } from "../lib/model-choice";
+import { TokenUsage } from "./TokenUsage";
 
-const STOP_NOTICES: Record<GenerateResponseDto["stopReason"], string | undefined> = {
-  completed: undefined,
+const STOP_NOTICES: Partial<Record<GenerateResponseDto["stopReason"], string>> = {
   max_tokens: "Câu trả lời bị cắt vì đạt giới hạn token.",
   refused: "Model từ chối trả lời yêu cầu này.",
   other: "Model dừng giữa chừng.",
@@ -39,7 +39,6 @@ export function PromptTester({ choice }: { choice: ModelChoice }) {
 }
 
 function Answer({ answer }: { answer: GenerateResponseDto }) {
-  const { inputTokens, cacheReadTokens, cacheWriteTokens, outputTokens } = answer.usage;
   const notice = STOP_NOTICES[answer.stopReason];
 
   return (
@@ -50,9 +49,7 @@ function Answer({ answer }: { answer: GenerateResponseDto }) {
           <Text as="p" style={{ whiteSpace: "pre-wrap" }}>
             {answer.text}
           </Text>
-          <Text type="supporting" color="secondary" hasTabularNumbers>
-            Token vào: {inputTokens} · đọc cache: {cacheReadTokens} · ghi cache: {cacheWriteTokens} · ra: {outputTokens}
-          </Text>
+          <TokenUsage usage={answer.usage} />
         </VStack>
       </Card>
     </VStack>

@@ -10,6 +10,7 @@ import { NEWSLETTER } from "./LibraryFixtures";
 const run = promisify(execFile);
 const ROOT = join(import.meta.dirname, "..");
 const BLOCKS = join(ROOT, "../../packages/blocks");
+const TITLE = String(NEWSLETTER.blocks[0]?.props.title);
 const SOURCES = ["fe/hero/v1/Hero.tsx", "fe/email-form/v1/EmailForm.tsx", "be/db-insert/v1/DbInsert.ts"];
 
 /** Runs the real Worker with D1, a Durable Object and a Dynamic Worker, on an empty local database. */
@@ -21,6 +22,17 @@ describe("preview on a real Worker", () => {
     const response = await worker.fetch(`http://localhost${path}`, { method, ...(body !== undefined && { body: JSON.stringify(body) }) });
     const text = await response.text();
     return { status: response.status, headers: response.headers, text, json: () => JSON.parse(text) as unknown };
+  };
+  const callTool = async (project: string, name: string, args: unknown) => {
+    const response = await worker.fetch(`http://localhost/mcp/${project}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+    });
+    const text = await response.text();
+    // The answer is plain JSON or one server-sent event.
+    const { result } = JSON.parse(/^data: (.*)$/m.exec(text)?.[1] ?? text) as { result: { content: { text: string }[]; isError?: boolean } };
+    return { text: result.content[0]?.text ?? "", isError: result.isError ?? false };
   };
   const submit = (project: string, data: unknown) => send("POST", `/preview/${project}/_/flows`, { from: "form.submit", data });
 
@@ -57,12 +69,31 @@ describe("preview on a real Worker", () => {
 
   it("serves the page, its styles and its blocks", async () => {
     const page = await send("GET", "/preview/shop/");
-    expect(page.text).toContain("Cà phê Sớm Mai");
+    expect(page.text).toContain(TITLE);
     expect(page.headers.get("content-security-policy")).toContain("sandbox allow-scripts allow-forms;");
     expect((await send("GET", "/preview/shop/_/styles.css")).text).toContain("@layer reset, astryx-base, astryx-theme, block.priority1");
     expect((await send("GET", "/preview/_/blocks/fe.hero@1.js")).headers.get("access-control-allow-origin")).toBe("*");
     expect((await send("GET", "/preview/shop/missing")).status).toBe(404);
     expect((await send("GET", "/preview/none/")).status).toBe(404);
+  });
+
+  it("finds blocks through MCP, best match first, without their source", async () => {
+    const found = await callTool("bot", "search_blocks", { queries: ["saving rows \"OR* (database"] });
+    expect(found.isError).toBe(false);
+    expect(found.text.match(/^\S+@\d+/gm)).toHaveLength(3);
+    expect(found.text).toMatch(/^be\.db-insert@1/);
+    expect(found.text).not.toMatch(/import|export|class /);
+    // Without a match, the model still sees what exists.
+    expect((await callTool("bot", "search_blocks", { queries: ["!!"] })).text).toContain("fe.hero@1");
+  });
+
+  it("builds a site through MCP and keeps the draft between calls", async () => {
+    const { blocks, pages, connections } = NEWSLETTER;
+    const wrong = await callTool("bot", "apply_blueprint", { blocks: blocks.slice(1), pages, connections });
+    expect(wrong.isError).toBe(true);
+    expect((await send("GET", "/preview/bot/")).status).toBe(404);
+    expect(await callTool("bot", "apply_blueprint", { blocks: blocks.slice(0, 1) })).toEqual({ text: "ok", isError: false });
+    expect((await send("GET", "/preview/bot/")).text).toContain(TITLE);
   });
 
   it("saves each project in its own database", async () => {

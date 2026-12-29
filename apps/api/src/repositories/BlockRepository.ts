@@ -28,4 +28,22 @@ export class BlockRepository implements IBlockRepository {
       cssRules: JSON.parse(row.css_rules) as CssRule[],
     }));
   }
+
+  async search(words: readonly string[], limit: number): Promise<BlockManifest[]> {
+    // Quotes make each word plain text, so it cannot be an FTS5 operator.
+    const query = words.map((word) => `"${word.replaceAll('"', "")}"`).join(" OR ") || '""';
+    const { results } = await this.db
+      .prepare(
+        `SELECT manifest FROM blocks
+         LEFT JOIN (SELECT id, rank FROM block_search WHERE block_search MATCH ?) AS match USING (id)
+         WHERE NOT EXISTS (
+           SELECT 1 FROM blocks AS newer WHERE newer.name = blocks.name AND newer.version > blocks.version
+         )
+         ORDER BY match.rank IS NULL, match.rank, id
+         LIMIT ?`,
+      )
+      .bind(query, limit)
+      .all<Pick<BlockRow, "manifest">>();
+    return results.map((row) => JSON.parse(row.manifest) as BlockManifest);
+  }
 }

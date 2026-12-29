@@ -1,7 +1,6 @@
 ---
 paths:
   - "apps/api/**"
-  - "apps/mcp/**"
   - "packages/runtime/**"
   - "packages/blocks/be/**"
 ---
@@ -19,6 +18,8 @@ src/
   routes/          Khai báo endpoint, mỗi nhóm chức năng một file
   controllers/     Nhận request, kiểm tra đầu vào, gọi service, trả response
   services/        Nghiệp vụ
+  agents/          Vòng lặp gọi model và công cụ
+  tools/           Công cụ cho model, mỗi công cụ một class
   repositories/    Truy cập dữ liệu, nơi duy nhất có SQL
   interfaces/      Interface của controller, service, repository
   models/          Kiểu dữ liệu nghiệp vụ
@@ -44,7 +45,6 @@ src/
 - Route phân cấp bằng `app.route`. `index.ts` gắn `ApiRoute` vào `/api`, `ApiRoute` gắn từng nhóm vào đường dẫn của nhóm đó, còn nhóm chỉ khai báo phần đường dẫn còn lại. Ví dụ: `/api` + `/ai` + `/models`.
 - Middleware đặt ở cấp thấp nhất bao trọn nơi cần nó. Dùng chung cho mọi API thì đặt ở `ApiRoute`, dùng riêng cho một nhóm thì đặt ở route của nhóm.
 - Route chỉ nối đường dẫn với controller và middleware lấy từ container, nên là `Hono` thuần, không cần class. Không kiểm tra đầu vào, không chứa nghiệp vụ, không `new` controller.
-- `apps/mcp` theo cùng quy tắc: endpoint HTTP nằm trong `routes/`, `index.ts` chỉ gắn route.
 
 ## Class và interface
 

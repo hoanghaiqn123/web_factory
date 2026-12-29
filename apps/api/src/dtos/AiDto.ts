@@ -17,6 +17,6 @@ export const generateRequestSchema = z.object({
 });
 
 export type GenerateRequestDto = z.input<typeof generateRequestSchema>;
-export type GenerateResponseDto = AiResponse;
+export type GenerateResponseDto = Pick<AiResponse, "text" | "stopReason" | "usage">;
 export type ListModelsResponseDto = { providers: AiProviderModels[] };
 export type ErrorResponseDto = { error: { code: string; message: string; details?: SchemaError[] } };

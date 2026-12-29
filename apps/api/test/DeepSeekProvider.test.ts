@@ -28,8 +28,9 @@ describe("DeepSeekProvider", () => {
   it("returns the text and usage", async () => {
     const { provider, requests } = createProvider(200, createAnswer("stop"));
 
-    expect(await provider.generate(REQUEST)).toEqual({
+    expect(await provider.generate(REQUEST)).toMatchObject({
       text: "Hello",
+      toolCalls: [],
       stopReason: "completed",
       usage: { inputTokens: 20, cacheReadTokens: 30, cacheWriteTokens: 0, outputTokens: 9 },
     });

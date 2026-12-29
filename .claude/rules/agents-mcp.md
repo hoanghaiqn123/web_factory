@@ -1,6 +1,7 @@
 ---
 paths:
-  - "apps/mcp/**"
+  - "apps/api/src/tools/**"
+  - "apps/api/src/controllers/McpController.ts"
   - "apps/api/src/agents/**"
 ---
 

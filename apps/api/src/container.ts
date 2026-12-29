@@ -3,8 +3,10 @@ import runtimeCode from "@web-factory/runtime/backend-code";
 import importMap from "@web-factory/runtime/import-map";
 import { exports } from "cloudflare:workers";
 import OpenAI from "openai";
+import { SiteAgent } from "./agents/SiteAgent";
 import { AiController } from "./controllers/AiController";
 import { BlockController } from "./controllers/BlockController";
+import { McpController } from "./controllers/McpController";
 import { PreviewController } from "./controllers/PreviewController";
 import { ProjectController } from "./controllers/ProjectController";
 import type { Env } from "./Env";
@@ -12,11 +14,14 @@ import type { IAiController } from "./interfaces/IAiController";
 import type { IAiProvider } from "./interfaces/IAiProvider";
 import type { IBlockController } from "./interfaces/IBlockController";
 import type { IErrorHandler } from "./interfaces/IErrorHandler";
+import type { IMcpController } from "./interfaces/IMcpController";
 import type { IMiddleware } from "./interfaces/IMiddleware";
 import type { IPreviewController } from "./interfaces/IPreviewController";
 import type { IProjectController } from "./interfaces/IProjectController";
+import type { IToolbox } from "./interfaces/IToolbox";
 import { DevelopmentOnlyMiddleware } from "./middlewares/DevelopmentOnlyMiddleware";
 import { ErrorHandler } from "./middlewares/ErrorHandler";
+import { LocalOriginMiddleware } from "./middlewares/LocalOriginMiddleware";
 import { AiErrorMapper } from "./providers/AiErrorMapper";
 import { ClaudeProvider } from "./providers/ClaudeProvider";
 import { DeepSeekProvider } from "./providers/DeepSeekProvider";
@@ -30,6 +35,9 @@ import { BlockService } from "./services/BlockService";
 import { PageRenderer } from "./services/PageRenderer";
 import { PreviewService } from "./services/PreviewService";
 import { ProjectService } from "./services/ProjectService";
+import { ApplyBlueprintTool } from "./tools/ApplyBlueprintTool";
+import { SearchBlocksTool } from "./tools/SearchBlocksTool";
+import { Toolbox } from "./tools/Toolbox";
 
 const DEEPSEEK_BASE_URL = "https://api.deepseek.com";
 
@@ -37,13 +45,16 @@ export type Container = {
   aiController: IAiController;
   blockController: IBlockController;
   projectController: IProjectController;
+  mcpController: IMcpController;
   previewController: IPreviewController;
   developmentOnly: IMiddleware;
+  localOrigin: IMiddleware;
   errorHandler: IErrorHandler;
 };
 
 /** The only place that creates and connects classes. Called once per request. */
 export function createContainer(env: Env): Container {
+  const aiService = new AiService(createAiProviders(env));
   const blockRepository = new BlockRepository(env.DB);
   const projectService = new ProjectService(new ProjectRepository(env.DB), blockRepository);
   const blockCompiler = new BlockCompiler(new Set(Object.keys(importMap.imports)));
@@ -51,13 +62,17 @@ export function createContainer(env: Env): Container {
     exports.DatabaseBinding({ props: { projectId } }),
   );
   const previewService = new PreviewService(projectService, blockRepository, backendLauncher);
+  const createToolbox = (projectId: string): IToolbox =>
+    new Toolbox([new SearchBlocksTool(blockRepository), new ApplyBlueprintTool(projectService, projectId)]);
 
   return {
-    aiController: new AiController(new AiService(createAiProviders(env))),
+    aiController: new AiController(aiService),
     blockController: new BlockController(new BlockService(blockRepository, blockCompiler)),
-    projectController: new ProjectController(projectService),
+    projectController: new ProjectController(projectService, new SiteAgent(aiService, createToolbox)),
+    mcpController: new McpController(createToolbox),
     previewController: new PreviewController(previewService, new PageRenderer(importMap)),
     developmentOnly: new DevelopmentOnlyMiddleware(env.ENVIRONMENT),
+    localOrigin: new LocalOriginMiddleware(),
     errorHandler: new ErrorHandler(),
   };
 }

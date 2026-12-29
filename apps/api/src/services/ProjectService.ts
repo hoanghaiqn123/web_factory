@@ -1,5 +1,5 @@
-import { blueprintSchema, parseBlueprint } from "@web-factory/schema";
-import type { Blueprint } from "@web-factory/schema";
+import { applyPatch, blueprintSchema, parseBlueprint } from "@web-factory/schema";
+import type { Blueprint, BlueprintPatch, CheckResult, SchemaError } from "@web-factory/schema";
 import { AppError } from "../errors/AppError";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
 import type { IProjectRepository } from "../interfaces/IProjectRepository";
@@ -13,20 +13,35 @@ export class ProjectService implements IProjectService {
   ) {}
 
   async saveBlueprint(id: string, input: unknown): Promise<void> {
-    // The structure has to be right before the block ids can be read. parseBlueprint reports it when it is not.
-    const structure = blueprintSchema.safeParse(input);
-    const library = await this.findLibrary(structure.success ? structure.data : undefined);
-    const manifests = new Map([...library].map(([blockId, { manifest }]) => [blockId, manifest]));
-
-    const result = parseBlueprint(input, manifests);
+    const result = await this.check(input);
     if (!result.ok) throw new AppError("invalid_blueprint", 400, "Blueprint không hợp lệ.", { details: result.errors });
     await this.projectRepository.save(id, result.value);
+  }
+
+  async patchBlueprint(id: string, patch: BlueprintPatch): Promise<SchemaError[]> {
+    const current = (await this.projectRepository.findDraft(id)) ?? (await this.projectRepository.findBlueprint(id));
+    const draft = applyPatch(current, patch);
+    const result = await this.check(draft);
+    if (result.ok) {
+      await this.projectRepository.save(id, result.value);
+      return [];
+    }
+    await this.projectRepository.saveDraft(id, draft);
+    return result.errors;
   }
 
   async load(id: string): Promise<Project> {
     const blueprint = await this.projectRepository.findBlueprint(id);
     if (!blueprint) throw new AppError("project_not_found", 404, `Không có dự án "${id}".`);
     return { id, blueprint, library: await this.findLibrary(blueprint) };
+  }
+
+  private async check(input: unknown): Promise<CheckResult<Blueprint>> {
+    // The structure has to be right before the block ids can be read. parseBlueprint reports it when it is not.
+    const structure = blueprintSchema.safeParse(input);
+    const library = await this.findLibrary(structure.success ? structure.data : undefined);
+    const manifests = new Map([...library].map(([blockId, { manifest }]) => [blockId, manifest]));
+    return parseBlueprint(input, manifests);
   }
 
   private async findLibrary(blueprint: Blueprint | undefined): Promise<Map<string, LibraryBlock>> {

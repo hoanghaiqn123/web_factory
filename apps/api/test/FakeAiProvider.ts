@@ -19,6 +19,8 @@ export class FakeAiProvider implements IAiProvider {
   async generate(request: AiRequest): Promise<AiResponse> {
     return {
       text: `${this.id}:${request.model}`,
+      toolCalls: [],
+      turn: undefined,
       stopReason: "completed",
       usage: { inputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 1 },
     };

@@ -1,3 +1,4 @@
+import type { BlockManifest } from "@web-factory/schema";
 import type { IBlockRepository } from "../src/interfaces/IBlockRepository";
 import type { LibraryBlock, NewLibraryBlock } from "../src/models/Library";
 
@@ -16,5 +17,10 @@ export class FakeBlockRepository implements IBlockRepository {
 
   async findByIds(ids: readonly string[]): Promise<LibraryBlock[]> {
     return ids.flatMap((id) => this.blocks.get(id) ?? []);
+  }
+
+  /** The real search is SQL, so the integration test covers it. */
+  async search(_words: readonly string[], limit: number): Promise<BlockManifest[]> {
+    return [...this.blocks.values()].slice(0, limit).map(({ manifest }) => manifest);
   }
 }

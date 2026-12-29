@@ -2,7 +2,7 @@ import { createTypeScriptImportResolver } from "eslint-import-resolver-typescrip
 import { importX } from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
 
-const BE_FILES = ["apps/api/src/**/*.ts", "apps/mcp/src/**/*.ts", "packages/runtime/src/**/*.ts", "packages/blocks/be/**/*.ts"];
+const BE_FILES = ["apps/api/src/**/*.ts", "packages/runtime/src/**/*.ts", "packages/blocks/be/**/*.ts"];
 
 const noConcreteClasses = {
   group: [
@@ -10,6 +10,9 @@ const noConcreteClasses = {
     "**/services/*",
     "**/repositories/*",
     "**/providers/*Provider",
+    "**/tools/*Tool",
+    "**/tools/Toolbox",
+    "**/agents/*Agent",
     "./*Controller",
     "./*Service",
     "./*Repository",

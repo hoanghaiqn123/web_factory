@@ -1,5 +1,6 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -8,6 +9,7 @@ import { listChoices, resolveChoice } from "../lib/model-choice";
 import { useModelChoice } from "../stores/model-choice";
 import { ModelSelector } from "./ModelSelector";
 import { PromptTester } from "./PromptTester";
+import { SiteBuilder } from "./SiteBuilder";
 
 export function AiPanel() {
   const { data, error, isPending, isFetching, refetch } = useAiModels();
@@ -41,6 +43,8 @@ export function AiPanel() {
       {choice && (
         <>
           <ModelSelector providers={data.providers} choice={choice} onChange={setChoice} />
+          <SiteBuilder choice={choice} />
+          <Divider />
           <PromptTester choice={choice} />
         </>
       )}

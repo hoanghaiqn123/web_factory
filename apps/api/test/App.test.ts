@@ -7,6 +7,19 @@ function post(body: string, env: object = DEVELOPMENT) {
   return app.request("/api/ai/generate", { method: "POST", body }, env);
 }
 
+describe("local origin", () => {
+  it.each(["https://example.com", "null", "http://localhost.example.com"])("rejects a request from %s", async (origin) => {
+    for (const path of ["/api/ai/models", "/mcp/shop"]) {
+      expect((await app.request(path, { headers: { origin } }, DEVELOPMENT)).status).toBe(403);
+    }
+  });
+
+  it("accepts the web app", async () => {
+    const response = await app.request("/api/ai/models", { headers: { origin: "http://localhost:5173" } }, DEVELOPMENT);
+    expect(response.status).toBe(200);
+  });
+});
+
 describe("AI API", () => {
   it("returns no providers when no key is set", async () => {
     const response = await app.request("/api/ai/models", {}, { ...DEVELOPMENT, OPENAI_API_KEY: "" });

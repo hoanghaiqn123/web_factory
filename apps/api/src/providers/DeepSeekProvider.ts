@@ -1,8 +1,9 @@
 import type OpenAI from "openai";
 import type { IAiErrorMapper } from "../interfaces/IAiErrorMapper";
 import type { IAiProvider } from "../interfaces/IAiProvider";
-import type { AiModel, AiRequest, AiResponse, AiStopReason } from "../models/Ai";
+import type { AiMessage, AiModel, AiRequest, AiResponse, AiStopReason, AiTool } from "../models/Ai";
 import { BaseAiProvider } from "./BaseAiProvider";
+import { parseToolInput } from "./ParseToolInput";
 
 /** DeepSeek speaks the OpenAI chat format, so it uses the OpenAI SDK with its own base URL. */
 export class DeepSeekProvider extends BaseAiProvider implements IAiProvider {
@@ -26,6 +27,8 @@ export class DeepSeekProvider extends BaseAiProvider implements IAiProvider {
       model: request.model,
       messages: this.toMessages(request),
       max_tokens: request.maxOutputTokens,
+      ...(request.tools && { tools: request.tools.map((tool) => this.toTool(tool)) }),
+      ...(request.effort && { reasoning_effort: request.effort }),
     });
     const choice = completion.choices[0];
     const inputTokens = completion.usage?.prompt_tokens ?? 0;
@@ -33,6 +36,12 @@ export class DeepSeekProvider extends BaseAiProvider implements IAiProvider {
 
     return {
       text: choice?.message.content ?? "",
+      toolCalls: (choice?.message.tool_calls ?? []).flatMap((call) =>
+        call.type === "function"
+          ? [{ id: call.id, name: call.function.name, input: parseToolInput(call.function.arguments) }]
+          : [],
+      ),
+      turn: choice?.message,
       stopReason: this.toStopReason(choice?.finish_reason),
       usage: {
         inputTokens: inputTokens - cacheReadTokens,
@@ -44,9 +53,21 @@ export class DeepSeekProvider extends BaseAiProvider implements IAiProvider {
   }
 
   private toMessages(request: AiRequest): OpenAI.Chat.ChatCompletionMessageParam[] {
-    return request.system
-      ? [{ role: "system", content: request.system }, ...request.messages]
-      : request.messages;
+    const messages = request.messages.flatMap((message) => this.toMessage(message));
+    return request.system ? [{ role: "system", content: request.system }, ...messages] : messages;
+  }
+
+  private toMessage(message: AiMessage): OpenAI.Chat.ChatCompletionMessageParam[] {
+    if (message.role === "tool") {
+      return message.results.map(({ callId, text }) => ({ role: "tool", tool_call_id: callId, content: text }));
+    }
+    // Holds `reasoning_content`, which DeepSeek requires back when the request has tools.
+    if ("turn" in message) return [message.turn as OpenAI.Chat.ChatCompletionMessageParam];
+    return [message];
+  }
+
+  private toTool({ name, description, inputSchema }: AiTool): OpenAI.Chat.ChatCompletionTool {
+    return { type: "function", function: { name, description, parameters: inputSchema } };
   }
 
   /** DeepSeek adds a `name` field that the OpenAI types do not have. */
@@ -58,6 +79,8 @@ export class DeepSeekProvider extends BaseAiProvider implements IAiProvider {
     switch (reason) {
       case "stop":
         return "completed";
+      case "tool_calls":
+        return "tool_use";
       case "length":
         return "max_tokens";
       case "content_filter":

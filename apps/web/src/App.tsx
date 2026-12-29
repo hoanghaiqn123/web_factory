@@ -8,7 +8,7 @@ export function App() {
     <VStack as="main" gap={6} padding={6} maxWidth={720} style={{ marginInline: "auto" }}>
       <VStack gap={1}>
         <Heading level={1}>Web Factory</Heading>
-        <Text color="secondary">Chọn model AI và gửi thử một câu để kiểm tra kết nối.</Text>
+        <Text color="secondary">Mô tả trang web bạn cần. AI chọn và ghép các khối có sẵn.</Text>
       </VStack>
       <AiPanel />
     </VStack>

@@ -1,6 +1,6 @@
 ---
 name: mcp-tool
-description: Thêm hoặc sửa công cụ của máy chủ MCP trong apps/mcp. Dùng khi làm việc với search_blocks, get_block, apply_blueprint, propose_block, design_blocks hoặc một công cụ mới.
+description: Thêm hoặc sửa công cụ của máy chủ MCP trong apps/api/src/tools. Dùng khi làm việc với search_blocks, apply_blueprint, propose_block, design_blocks hoặc một công cụ mới.
 argument-hint: "[tên công cụ]"
 ---
 

@@ -1,7 +1,6 @@
 ---
 paths:
   - "apps/api/**"
-  - "apps/mcp/**"
   - "packages/runtime/**"
   - "packages/blocks/be/**"
 ---
