@@ -48,6 +48,14 @@ describe("SiteAgent", () => {
     expect(ai.requests[1]?.messages.at(-1)).toMatchObject({ role: "tool", results: [{ isError: true }] });
   });
 
+  it("keeps a note from a call that had errors", async () => {
+    const { result } = build([
+      call("apply_blueprint", { ...NEWSLETTER, connections: [], note: "Chưa có bản đồ." }),
+      call("apply_blueprint", { connections: NEWSLETTER.connections }),
+    ]);
+    expect(await result).toMatchObject({ isSaved: true, message: "Chưa có bản đồ.", turns: 2 });
+  });
+
   it("does not run a call that was cut off", async () => {
     const { result, projects } = build([{ ...call("apply_blueprint", NEWSLETTER), stopReason: "max_tokens" }]);
     expect(await result).toMatchObject({ isSaved: false, turns: 1 });

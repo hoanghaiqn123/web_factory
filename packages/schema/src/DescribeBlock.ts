@@ -1,5 +1,11 @@
 import type { BlockManifest } from "./Block";
-import type { ObjectType, ValueType } from "./ValueType";
+import type { ObjectType, StringFormat, ValueType } from "./ValueType";
+
+const FORMAT_NAMES: Record<StringFormat, string> = {
+  identifier: "snake_case string",
+  link: "link",
+  image: "image https URL",
+};
 
 /**
  * Describes a block to a model in as few tokens as possible.
@@ -29,7 +35,7 @@ function describeType(type: ValueType): string {
   switch (type.type) {
     case "string":
       if (type.enum) return type.enum.map((value) => JSON.stringify(value)).join(" | ");
-      return type.format === "identifier" ? "snake_case string" : "string";
+      return type.format ? FORMAT_NAMES[type.format] : "string";
     case "number":
     case "integer":
       return `${type.type}${describeRange(type.minimum, type.maximum)}`;

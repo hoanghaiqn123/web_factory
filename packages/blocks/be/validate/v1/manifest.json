@@ -1,0 +1,19 @@
+{
+  "id": "be.validate@1",
+  "description": "Checks a form on the server: required fields are filled in and emails look right. Put it between a form and be.db-insert.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "required": { "type": "array", "items": { "type": "string", "format": "identifier" }, "default": [] },
+      "emails": { "type": "array", "items": { "type": "string", "format": "identifier" }, "default": [] }
+    }
+  },
+  "ports": {
+    "in": { "input": { "type": "object", "properties": {} } },
+    "out": {
+      "valid": { "type": "object", "properties": {} },
+      "invalid": { "type": "object", "properties": { "ok": { "type": "boolean" } }, "required": ["ok"] }
+    }
+  },
+  "permissions": []
+}

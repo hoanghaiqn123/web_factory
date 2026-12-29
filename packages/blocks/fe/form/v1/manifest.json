@@ -1,0 +1,33 @@
+{
+  "id": "fe.form@1",
+  "description": "Form with any fields. Use for contact, booking or orders. Sends one value per field name.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "format": "identifier" },
+            "label": { "type": "string" },
+            "type": { "type": "string", "enum": ["text", "email", "tel", "multiline"], "default": "text" },
+            "required": { "type": "boolean", "default": true }
+          },
+          "required": ["name", "label"]
+        },
+        "minItems": 1
+      },
+      "button": { "type": "string", "default": "Send" },
+      "success": { "type": "string", "default": "Thank you!" },
+      "failure": { "type": "string", "default": "Something went wrong. Please try again." }
+    },
+    "required": ["fields"]
+  },
+  "ports": {
+    "in": { "status": { "type": "object", "properties": { "ok": { "type": "boolean" } }, "required": ["ok"] } },
+    "out": { "submit": { "type": "object", "properties": {} } }
+  },
+  "permissions": []
+}

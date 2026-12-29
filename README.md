@@ -4,7 +4,7 @@ Mô tả trang web bạn muốn, AI ghép các khối code có sẵn thành mộ
 
 **Mục tiêu:** giảm tối đa chi phí token khi làm một ứng dụng mới, và giữ chi phí triển khai trên Cloudflare ở mức thấp nhất.
 
-> **Trạng thái:** đang ở giai đoạn 1. Một agent đã tạo được trang chạy thật từ mô tả, với thư viện mới có 3 khối. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
+> **Trạng thái:** đang ở giai đoạn 1. Một agent đã tạo được trang chạy thật từ mô tả, với thư viện 15 khối. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
 
 ## Vì sao tốn ít token hơn
 
@@ -228,7 +228,7 @@ Khối là một đơn vị code dùng lại được, thuộc FE (hero, form, b
 - **Cổng vào và cổng ra** có kiểu dữ liệu, quyết định khối này nối được với khối nào.
 - **Mã nguồn TypeScript** và bản đã biên dịch. Runtime và phần xuất mã nguồn dùng, AI không cần đọc.
 
-Kiểu của `props` và cổng viết bằng một phần nhỏ của JSON Schema: `string`, `number`, `integer`, `boolean`, `array` và `object`. Hai cổng nối được với nhau khi mọi dữ liệu bên gửi có thể phát ra đều hợp lệ với bên nhận. Ví dụ, khối `fe.email-form@1`:
+Kiểu của `props` và cổng viết bằng một phần nhỏ của JSON Schema: `string`, `number`, `integer`, `boolean`, `array` và `object`. Chuỗi có thể kèm `format`: `identifier` cho tên bảng và cột, `link` cho liên kết, `image` cho địa chỉ ảnh. Hai cổng nối được với nhau khi mọi dữ liệu bên gửi có thể phát ra đều hợp lệ với bên nhận. Ví dụ, khối `fe.email-form@1`:
 
 ```json
 {
@@ -278,6 +278,12 @@ Blueprint mô tả toàn bộ trang web. Mỗi subagent viết phần của mìn
 }
 ```
 
+Khi lưu, code kiểm tra toàn bộ blueprint, không cần gọi AI:
+
+- Khối, `props` và kiểu dữ liệu của các nối phải đúng.
+- Mọi cổng đều phải được nối. Nếu không, trang có thể hỏng mà không ai biết, như form không báo đã gửi hay chưa.
+- Liên kết như `/menu` hoặc `#pricing` phải trỏ đến trang hoặc khối có thật.
+
 Blueprint cũng cung cấp dữ liệu cho hoạt ảnh dựng trang (`blocks`, `pages`) và cho góc nhìn backend (`connections`), nên hai phần này không cần gọi thêm AI.
 
 ### Công cụ MCP
@@ -290,7 +296,7 @@ Blueprint cũng cung cấp dữ liệu cho hoạt ảnh dựng trang (`blocks`, 
 | `propose_block` (giai đoạn 2) | Gửi khối mới khi thư viện chưa có khối phù hợp |
 
 - **Không có công cụ xem riêng từng khối.** Mô tả một khối chỉ khoảng 200–300 ký tự, nên trả về luôn trong kết quả tìm kiếm để bớt một lượt gọi model.
-- **Blueprint có lỗi được giữ làm bản nháp**, nên AI chỉ gửi lại phần sai.
+- **Blueprint có lỗi được giữ làm bản nháp**, nên AI chỉ gửi lại phần sai. Nối sai tự bị bỏ khỏi bản nháp. Mỗi lần bị từ chối đều được ghi log để biết AI hay sai ở đâu.
 - **Lưu thành công là dừng.** Agent không gọi model thêm một lượt chỉ để nói đã xong.
 - **Agent trong ứng dụng gọi thẳng các công cụ này**, không qua mạng. Máy chủ MCP dành cho AI bên ngoài và dùng chung code.
 

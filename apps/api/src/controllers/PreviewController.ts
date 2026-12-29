@@ -22,7 +22,7 @@ export class PreviewController implements IPreviewController {
     return this.pageRenderer.render(data, {
       origin,
       stylesUrl: `${base}/_/styles.css`,
-      urls: { flows: `${base}/_/flows`, blocks: "/preview/_/blocks" },
+      urls: { flows: `${base}/_/flows`, blocks: "/preview/_/blocks", pages: base },
     });
   }
 

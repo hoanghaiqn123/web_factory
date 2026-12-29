@@ -9,7 +9,7 @@ Hai mục tiêu quyết định mọi lựa chọn, theo thứ tự:
 
 ## Trạng thái
 
-Đang ở giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Bản thử biên dịch khối trên Workers đã đạt (`spikes/block-compile`). Đã có định dạng và code kiểm tra của khối, blueprint (`packages/schema`). Trang mẫu 3 khối đã chạy được với BE trong Dynamic Worker (`apps/api/examples`). Máy chủ MCP và agent tạo trang từ mô tả đã chạy được với DeepSeek. Tiếp theo là làm đủ 10–15 khối, rồi đo token. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
+Đang ở giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Bản thử biên dịch khối trên Workers đã đạt (`spikes/block-compile`). Đã có định dạng và code kiểm tra của khối, blueprint (`packages/schema`). Trang mẫu 3 khối đã chạy được với BE trong Dynamic Worker (`apps/api/examples`). Máy chủ MCP và agent tạo trang từ mô tả đã chạy được với DeepSeek. Thư viện đã có 15 khối (`packages/blocks`). Tiếp theo là đo token so với cách để AI viết toàn bộ code. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
 
 ## Cấu trúc dự kiến
 

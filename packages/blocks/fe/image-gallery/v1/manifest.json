@@ -1,0 +1,22 @@
+{
+  "id": "fe.image-gallery@1",
+  "description": "Grid of images. Use only with image addresses that the user gave.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "src": { "type": "string", "format": "image" }, "alt": { "type": "string" } },
+          "required": ["src", "alt"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["images"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

@@ -1,0 +1,26 @@
+{
+  "id": "fe.info-list@1",
+  "description": "List of labels with values. Use for opening hours, address, contact details or specifications.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string" },
+            "value": { "type": "string" },
+            "href": { "type": "string", "format": "link" }
+          },
+          "required": ["label", "value"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["items"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

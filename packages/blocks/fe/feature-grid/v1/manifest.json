@@ -1,0 +1,22 @@
+{
+  "id": "fe.feature-grid@1",
+  "description": "Grid of short cards, each with a title and a text. Use for services, benefits, steps, team members or a menu.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "title": { "type": "string" }, "text": { "type": "string" } },
+          "required": ["title", "text"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["items"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

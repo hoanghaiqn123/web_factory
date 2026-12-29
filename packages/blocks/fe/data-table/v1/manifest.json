@@ -1,0 +1,33 @@
+{
+  "id": "fe.data-table@1",
+  "description": "Table of saved rows. Connect load to a be.db-list input, and its result to data. Use for public lists such as reviews or a guest book.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "name": { "type": "string", "format": "identifier" }, "label": { "type": "string" } },
+          "required": ["name", "label"]
+        },
+        "minItems": 1
+      },
+      "empty": { "type": "string", "default": "Nothing here yet." },
+      "failure": { "type": "string", "default": "Could not load the list." }
+    },
+    "required": ["columns"]
+  },
+  "ports": {
+    "in": {
+      "data": {
+        "type": "object",
+        "properties": { "rows": { "type": "array", "items": { "type": "object", "properties": {} } } },
+        "required": ["rows"]
+      }
+    },
+    "out": { "load": { "type": "object", "properties": {} } }
+  },
+  "permissions": []
+}

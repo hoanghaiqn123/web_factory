@@ -79,7 +79,7 @@ describe("backend code", () => {
 it("escapes text that could end the script element", async () => {
   const page = await service.getPage("shop", "/");
   const data = { ...page, blocks: [{ id: "a", use: "fe.hero@1", outPorts: [], props: { title: "</script><script>alert(1)" } }] };
-  const options = { origin: "http://localhost", stylesUrl: "/s.css", urls: { flows: "/preview/shop/_/flows", blocks: "/b" } };
+  const options = { origin: "http://localhost", stylesUrl: "/s.css", urls: { flows: "/preview/shop/_/flows", blocks: "/b", pages: "/preview/shop" } };
   const response = new PageRenderer({ imports: {} }).render(data, options);
   expect(await response.text()).not.toContain("<script>alert");
   expect(response.headers.get("content-security-policy")).toContain("connect-src http://localhost/preview/shop/_/flows;");

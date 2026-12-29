@@ -25,6 +25,13 @@ describe("ProjectService", () => {
     await expect(service.load("bad")).rejects.toMatchObject({ code: "project_not_found", status: 404 });
   });
 
+  it("drops wrong connections from the draft, so that they need no removal", async () => {
+    const { blocks, pages, connections } = NEWSLETTER;
+    const errors = await service.patchBlueprint("wrong", { blocks, pages, connections: [{ from: "form", to: "save.input" }] });
+    expect(errors).toEqual([{ path: "connections.form -> save.input", message: '"form" must look like "form.submit"' }]);
+    expect(await service.patchBlueprint("wrong", { connections })).toEqual([]);
+  });
+
   it("keeps a wrong change as a draft, so that the next change only holds the fix", async () => {
     const { blocks, pages, connections } = NEWSLETTER;
     const [first, ...others] = blocks;

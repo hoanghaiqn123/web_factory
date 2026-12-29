@@ -1,0 +1,21 @@
+{
+  "id": "fe.nav-bar@1",
+  "description": "Site name and menu links. Use first on every page of a site with several pages or sections.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string" },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "label": { "type": "string" }, "href": { "type": "string", "format": "link" } },
+          "required": ["label", "href"]
+        }
+      }
+    },
+    "required": ["name", "links"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

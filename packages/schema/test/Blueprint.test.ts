@@ -60,8 +60,17 @@ describe("parseBlueprint", () => {
     ]);
   });
 
+  it("rejects ports that nothing is connected to", () => {
+    const [connection] = README_EXAMPLE.connections;
+    expect(errorsOf({ connections: [connection] })).toEqual([
+      { path: "connections.form.status", message: "Nothing is connected to this in port" },
+      { path: "connections.save.result", message: "This out port is not connected to anything" },
+    ]);
+  });
+
   it.each([
     ["ghost.submit", "save.input", 'Block "ghost" is not in blocks'],
+    ["form", "save.input", '"form" must look like "form.submit"'],
     ["form.send", "save.input", '"form" has no out port "send". Available: submit'],
     ["form.constructor", "save.input", '"form" has no out port "constructor". Available: submit'],
     ["form.submit", "hero.input", '"hero" has no in port "input". Available: none'],

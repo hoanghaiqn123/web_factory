@@ -1,0 +1,28 @@
+{
+  "id": "fe.pricing@1",
+  "description": "Price plans side by side, each with a list of what it includes and an optional button. Use for packages, courses or memberships.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "plans": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "price": { "type": "string" },
+            "includes": { "type": "array", "items": { "type": "string" } },
+            "button": { "type": "string" },
+            "href": { "type": "string", "format": "link" }
+          },
+          "required": ["name", "price"]
+        },
+        "minItems": 1
+      }
+    },
+    "required": ["plans"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

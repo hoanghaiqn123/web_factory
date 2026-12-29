@@ -1,4 +1,4 @@
-import { applyPatch, blueprintSchema, parseBlueprint } from "@web-factory/schema";
+import { applyPatch, dropWrongConnections, blueprintSchema, parseBlueprint } from "@web-factory/schema";
 import type { Blueprint, BlueprintPatch, CheckResult, SchemaError } from "@web-factory/schema";
 import { AppError } from "../errors/AppError";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
@@ -26,7 +26,7 @@ export class ProjectService implements IProjectService {
       await this.projectRepository.save(id, result.value);
       return [];
     }
-    await this.projectRepository.saveDraft(id, draft);
+    await this.projectRepository.saveDraft(id, dropWrongConnections(draft, result.errors));
     return result.errors;
   }
 

@@ -3,12 +3,21 @@ import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import { createRoot } from "react-dom/client";
 import type { PreviewData, PreviewUrls } from "../PreviewData";
 import { PreviewPage } from "./PreviewPage";
+import { toPreviewUrl } from "./toPreviewUrl";
 
 const root = document.getElementById("root");
 const json = document.getElementById("preview-data")?.textContent;
 if (!root || !json) throw new Error("The preview page is incomplete.");
 
 const { data, urls } = JSON.parse(json) as { data: PreviewData; urls: PreviewUrls };
+
+// Links hold the paths of the finished site, but the preview lives in a subfolder.
+document.addEventListener("click", (event) => {
+  const url = toPreviewUrl(event, urls.pages);
+  if (!url) return;
+  event.preventDefault();
+  location.assign(url);
+});
 
 createRoot(root).render(
   <Theme theme={neutralTheme}>

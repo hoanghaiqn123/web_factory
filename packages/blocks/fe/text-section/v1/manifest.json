@@ -1,0 +1,16 @@
+{
+  "id": "fe.text-section@1",
+  "description": "Title, text and an optional button that opens a link. Use for an introduction, a story or a call to action.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "text": { "type": "string", "description": "Blank lines separate paragraphs" },
+      "button": { "type": "string" },
+      "href": { "type": "string", "format": "link" }
+    },
+    "required": ["title", "text"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

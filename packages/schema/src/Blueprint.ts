@@ -3,23 +3,27 @@ import { blockIdSchema, resolveProps } from "./Block";
 import type { BlockManifest } from "./Block";
 import { toSchemaErrors } from "./SchemaError";
 import type { CheckResult, SchemaError } from "./SchemaError";
-import { findTypeMismatch } from "./ValueType";
+import { matchesPath } from "./PagePath";
+import { findPageLinks, findTypeMismatch } from "./ValueType";
 import type { ValueType } from "./ValueType";
 
-const instanceIdSchema = z.string().regex(/^[a-z][a-zA-Z0-9-]*$/, 'Id must look like "signup-form"');
-const portReferenceSchema = z
-  .string()
-  .regex(/^[a-z][a-zA-Z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/, 'Port must look like "form.submit"');
+/** Repeats the wrong text, because the path of the error only holds a position in a list. */
+const mustLookLike = (example: string) => ({
+  error: ({ input }: { input?: unknown }) => `"${String(input)}" must look like ${example}`,
+});
+
+const instanceIdSchema = z.string().regex(/^[a-z][a-zA-Z0-9-]*$/, mustLookLike('"signup-form"'));
+const PORT_REFERENCE = /^[a-z][a-zA-Z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/;
 const pagePathSchema = z
   .string()
-  .regex(/^\/$|^(\/:?[a-zA-Z0-9-]+)+$/, 'Path must look like "/", "/products" or "/products/:id"');
+  .regex(/^\/$|^(\/:?[a-zA-Z0-9-]+)+$/, mustLookLike('"/", "/products" or "/products/:id"'));
 
 export const blueprintSchema = z.strictObject({
   blocks: z.array(
     z.strictObject({ id: instanceIdSchema, use: blockIdSchema, props: z.record(z.string(), z.unknown()).optional() }),
   ),
   pages: z.array(z.strictObject({ path: pagePathSchema, blocks: z.array(instanceIdSchema) })),
-  connections: z.array(z.strictObject({ from: portReferenceSchema, to: portReferenceSchema })).default([]),
+  connections: z.array(z.strictObject({ from: z.string(), to: z.string() })).default([]),
 });
 export type Blueprint = z.infer<typeof blueprintSchema>;
 
@@ -40,10 +44,14 @@ export function parseBlueprint(input: unknown, manifests: ManifestMap): CheckRes
       return manifest ? [[id, manifest] as const] : [];
     }),
   );
+  const connectionErrors = findConnectionErrors(blueprint, inUse);
   const errors = [
     ...findBlockErrors(blueprint, inUse),
     ...findPageErrors(blueprint, inUse),
-    ...findConnectionErrors(blueprint, inUse),
+    ...findLinkErrors(blueprint, inUse),
+    ...connectionErrors,
+    // A wrong connection also leaves its ports unused, so reporting both would repeat the same mistake.
+    ...(connectionErrors.length === 0 ? findUnusedPorts(blueprint, inUse) : []),
   ];
   return errors.length > 0 ? { ok: false, errors } : { ok: true, value: blueprint };
 }
@@ -85,9 +93,29 @@ function findPageErrors({ blocks, pages }: Blueprint, inUse: BlocksInUse): Schem
   ];
 }
 
+/** Finds links that lead nowhere, such as a menu item for a page that does not exist. */
+function findLinkErrors({ blocks, pages }: Blueprint, inUse: BlocksInUse): SchemaError[] {
+  const paths = pages.map(({ path }) => path).join(", ") || "none";
+  return blocks.flatMap(({ id, props }) => {
+    const manifest = inUse.get(id);
+    const links = manifest ? findPageLinks(manifest.props, props) : [];
+    return [...new Set(links)].flatMap((link) => {
+      const [address = "", target] = link.split("#");
+      const path = address.split("?")[0] ?? "";
+      const matches = pages.filter((page) => (path ? matchesPath(page.path, path) : page.blocks.includes(id)));
+      const error = (message: string) => [{ path: `blocks.${id}.props`, message: `Link "${link}": ${message}` }];
+      if (path && matches.length === 0) return error(`no such page. Available: ${paths}`);
+      const page = target && matches.find((match) => !match.blocks.includes(target));
+      if (!page) return [];
+      return error(`no block "${target}" on page "${page.path}". Available: ${page.blocks.map((block) => `#${block}`).join(", ")}`);
+    });
+  });
+}
+
 function findConnectionErrors({ blocks, connections }: Blueprint, inUse: BlocksInUse): SchemaError[] {
   const ids = new Set(blocks.map(({ id }) => id));
   const findPort = (reference: string, direction: "in" | "out"): ValueType | string | undefined => {
+    if (!PORT_REFERENCE.test(reference)) return `"${reference}" must look like "form.submit"`;
     const [id = "", name = ""] = reference.split(".");
     if (!ids.has(id)) return `Block "${id}" is not in blocks`;
     const manifest = inUse.get(id);
@@ -110,6 +138,20 @@ function findConnectionErrors({ blocks, connections }: Blueprint, inUse: BlocksI
       return mismatch ? [{ path, message: `Types do not match: ${mismatch}` }] : [];
     }),
   ];
+}
+
+/** An unused port means a part that silently does nothing, such as a form that never says whether it worked. */
+function findUnusedPorts({ connections }: Blueprint, inUse: BlocksInUse): SchemaError[] {
+  const sources = new Set(connections.map(({ from }) => from));
+  const targets = new Set(connections.map(({ to }) => to));
+  return [...inUse].flatMap(([id, { ports }]) => [
+    ...Object.keys(ports.in)
+      .filter((name) => !targets.has(`${id}.${name}`))
+      .map((name) => ({ path: `connections.${id}.${name}`, message: "Nothing is connected to this in port" })),
+    ...Object.keys(ports.out)
+      .filter((name) => !sources.has(`${id}.${name}`))
+      .map((name) => ({ path: `connections.${id}.${name}`, message: "This out port is not connected to anything" })),
+  ]);
 }
 
 function findDuplicates(values: readonly string[]): string[] {

@@ -1,0 +1,21 @@
+{
+  "id": "fe.footer@1",
+  "description": "Closing line with optional links. Use last on every page.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "text": { "type": "string" },
+      "links": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": { "label": { "type": "string" }, "href": { "type": "string", "format": "link" } },
+          "required": ["label", "href"]
+        }
+      }
+    },
+    "required": ["text"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

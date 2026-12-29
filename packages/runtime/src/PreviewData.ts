@@ -15,4 +15,9 @@ export type PreviewData = {
   serverPorts: string[];
 };
 
-export type PreviewUrls = { flows: string; blocks: string };
+export type PreviewUrls = {
+  flows: string;
+  blocks: string;
+  /** Goes before a page path such as "/menu". */
+  pages: string;
+};

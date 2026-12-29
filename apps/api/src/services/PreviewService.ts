@@ -1,6 +1,6 @@
 import { buildPageCss } from "@web-factory/compiler";
 import type { Delivery, PreviewData } from "@web-factory/runtime";
-import { checkPortData } from "@web-factory/schema";
+import { checkPortData, matchesPath } from "@web-factory/schema";
 import { AppError } from "../errors/AppError";
 import type { IBackendLauncher } from "../interfaces/IBackendLauncher";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
@@ -58,12 +58,4 @@ export class PreviewService implements IPreviewService {
 function toPreviewBlock(project: Project, id: string): PreviewData["blocks"][number] {
   const { manifest, props } = resolveBlock(project, id);
   return { id, use: manifest.id, props, outPorts: Object.keys(manifest.ports.out) };
-}
-
-/** "/products/:id" matches "/products/12". */
-function matchesPath(pattern: string, path: string): boolean {
-  const expected = pattern.split("/");
-  const actual = path.split("/");
-  if (expected.length !== actual.length) return false;
-  return expected.every((part, index) => part === actual[index] || (part.startsWith(":") && !!actual[index]));
 }

@@ -5,6 +5,7 @@ export type { Blueprint, ManifestMap } from "./Blueprint";
 export { toHandlerName } from "./Names";
 export type { CheckResult, SchemaError } from "./SchemaError";
 export type { ObjectType, ValueType } from "./ValueType";
-export { applyPatch, blueprintPatchSchema } from "./BlueprintPatch";
+export { applyPatch, dropWrongConnections, blueprintPatchSchema } from "./BlueprintPatch";
 export type { BlueprintDraft, BlueprintPatch } from "./BlueprintPatch";
 export { describeBlock } from "./DescribeBlock";
+export { matchesPath } from "./PagePath";

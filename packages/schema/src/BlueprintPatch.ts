@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Blueprint } from "./Blueprint";
+import type { SchemaError } from "./SchemaError";
 
 /**
  * A change to a blueprint. It is loose on purpose: a patch with a mistake is still kept in the draft,
@@ -9,7 +10,7 @@ export const blueprintPatchSchema = z.object({
   blocks: z
     .array(
       z.object({
-        id: z.string().describe('Your name for this block, such as "signup-form"'),
+        id: z.string().describe('Your name for this block, such as "signup-form". The link "#signup-form" leads to it'),
         use: z.string().optional().describe('Library id, such as "fe.hero@1". Required for a new block'),
         props: z.record(z.string(), z.unknown()).optional().describe("Merged into the current props. null removes one"),
       }),
@@ -56,6 +57,13 @@ export function applyPatch(current: BlueprintDraft | Blueprint | undefined, patc
     pages: [...pages.values()].map((page) => ({ ...page, blocks: page.blocks.filter(isPresent) })),
     connections: [...connections.values()].filter(({ from, to }) => isPresent(from) && isPresent(to)),
   };
+}
+
+/** Drops the connections that have errors, so that an agent only has to send the right ones. */
+export function dropWrongConnections(draft: BlueprintDraft, errors: readonly SchemaError[]): BlueprintDraft {
+  const paths = new Set(errors.map(({ path }) => path));
+  const connections = draft.connections.filter((connection) => !paths.has(`connections.${toLabel(connection)}`));
+  return { ...draft, connections };
 }
 
 function toLabel({ from, to }: { from: string; to: string }): string {

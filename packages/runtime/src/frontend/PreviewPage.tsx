@@ -18,11 +18,14 @@ export function PreviewPage({ data, flowUrl, loadBlock }: PreviewPageProps) {
   return blocks.map(({ id, props, outPorts, Block }) => {
     const handlers = outPorts.map((port) => [toHandlerName(port), (value: unknown) => send(`${id}.${port}`, value)]);
     return (
-      <BlockBoundary key={id} id={id}>
-        <Suspense>
-          <Block {...props} {...selectInputs(received, id)} {...Object.fromEntries(handlers)} />
-        </Suspense>
-      </BlockBoundary>
+      // The id lets links such as "#pricing" scroll to a block.
+      <div key={id} id={id}>
+        <BlockBoundary id={id}>
+          <Suspense>
+            <Block {...props} {...selectInputs(received, id)} {...Object.fromEntries(handlers)} />
+          </Suspense>
+        </BlockBoundary>
+      </div>
     );
   });
 }

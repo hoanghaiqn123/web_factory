@@ -2,6 +2,8 @@ import { z } from "zod";
 
 /** Safe to use as a table or column name in SQL. */
 const IDENTIFIER = /^[a-z][a-z0-9_]{0,62}$/;
+const PAGE_LINK = /^(\/(?!\/)|#[a-z])\S*$/;
+const WEB_LINK = /^(https:\/\/|mailto:|tel:)\S+$/;
 const PROPERTY_NAME = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
 export type ObjectType = {
@@ -11,9 +13,20 @@ export type ObjectType = {
   required?: string[] | undefined;
 };
 
+/** What a string must look like. Links exclude "javascript:", which would run as code. */
+const FORMATS = {
+  identifier: { pattern: IDENTIFIER, message: 'Must look like "order_items"' },
+  link: {
+    pattern: new RegExp(`${PAGE_LINK.source}|${WEB_LINK.source}`),
+    message: 'Must look like "/menu", "#block-id", "https://...", "mailto:..." or "tel:..."',
+  },
+  image: { pattern: /^https:\/\/\S+$/, message: "Must be an https address of an image" },
+};
+export type StringFormat = keyof typeof FORMATS;
+
 /** Describes a prop or a port. A small subset of JSON Schema, so models already know the syntax. */
 export type ValueType = { description?: string | undefined; default?: unknown } & (
-  | { type: "string"; enum?: string[] | undefined; format?: "identifier" | undefined }
+  | { type: "string"; enum?: string[] | undefined; format?: StringFormat | undefined }
   | { type: "number" | "integer"; minimum?: number | undefined; maximum?: number | undefined }
   | { type: "boolean" }
   | { type: "array"; items: ValueType; minItems?: number | undefined }
@@ -28,7 +41,7 @@ export const valueTypeSchema: z.ZodType<ValueType> = z.lazy(() =>
       ...common,
       type: z.literal("string"),
       enum: z.array(z.string()).min(1).optional(),
-      format: z.literal("identifier").optional(),
+      format: z.enum(["identifier", "link", "image"]).optional(),
     }),
     z.strictObject({
       ...common,
@@ -63,7 +76,7 @@ function baseValidator(type: ValueType): z.ZodType {
   switch (type.type) {
     case "string":
       if (type.enum) return z.enum(type.enum);
-      if (type.format) return z.string().regex(IDENTIFIER, 'Must look like "order_items"');
+      if (type.format) return z.string().regex(FORMATS[type.format].pattern, FORMATS[type.format].message);
       return z.string();
     case "number":
     case "integer": {
@@ -91,6 +104,17 @@ function objectValidator({ properties, required = [] }: ObjectType): z.ZodType {
       }),
     ),
   );
+}
+
+/** Finds the links to a page or a block inside a value. Links to other sites are left out. */
+export function findPageLinks(type: ValueType, value: unknown): string[] {
+  if (type.type === "string") {
+    return type.format === "link" && typeof value === "string" && PAGE_LINK.test(value) ? [value] : [];
+  }
+  if (type.type === "array") return Array.isArray(value) ? value.flatMap((item) => findPageLinks(type.items, item)) : [];
+  if (type.type !== "object" || typeof value !== "object" || value === null) return [];
+  const fields = value as Record<string, unknown>;
+  return Object.entries(type.properties).flatMap(([name, property]) => findPageLinks(property, fields[name]));
 }
 
 /** Explains why a value of type `from` cannot be sent to a port of type `to`. Returns undefined when it can. */
