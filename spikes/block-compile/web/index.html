@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/astryx.css" />
+    <script type="importmap">__IMPORT_MAP__</script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import { createElement as h } from "react";
+      import { createRoot } from "react-dom/client";
+      import { Theme } from "@astryxdesign/core/theme";
+      import { neutralTheme } from "@astryxdesign/theme-neutral/built";
+
+      const root = createRoot(document.getElementById("root"));
+      const blocks = [];
+      const ids = [];
+      let sheet;
+
+      // Adds a block to the page that is already open.
+      window.addBlock = async (id, props = {}) => {
+        ids.push(id);
+        const href = `/page.css?${new URLSearchParams(ids.map((block) => ["block", block]))}`;
+        const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href });
+        await new Promise((resolve, reject) => {
+          Object.assign(link, { onload: resolve, onerror: reject });
+          document.head.append(link);
+        });
+        sheet?.remove();
+        sheet = link;
+        const { default: Block } = await import(`/blocks/${id}.js`);
+        blocks.push(h("div", { key: id, "data-block": id }, h(Block, props)));
+        root.render(h(Theme, { theme: neutralTheme }, [...blocks]));
+      };
+    </script>
+  </body>
+</html>

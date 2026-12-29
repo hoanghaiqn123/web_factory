@@ -1,0 +1,32 @@
+{
+  "name": "block-compile-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:vendor": "node scripts/build-vendor.mjs",
+    "typecheck": "tsc --noEmit",
+    "size": "wrangler deploy --dry-run --outdir .wrangler/size",
+    "dev": "pnpm build:vendor && wrangler d1 migrations apply DB --local && wrangler dev --port 8797",
+    "check": "scripts/run-check.sh"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.36",
+    "@astryxdesign/theme-neutral": "0.7.36",
+    "@babel/core": "^7.29.21",
+    "@babel/plugin-transform-react-jsx": "^7.29.17",
+    "@babel/preset-typescript": "^7.29.17",
+    "@stylexjs/babel-plugin": "0.19.2",
+    "@stylexjs/stylex": "0.19.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/babel__core": "^7.20.5",
+    "@types/react": "^19.3.4",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "6.0.3",
+    "wrangler": "^4.177.0"
+  }
+}

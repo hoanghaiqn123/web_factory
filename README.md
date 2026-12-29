@@ -138,7 +138,9 @@ Các quy ước đi kèm:
 - **Code BE viết theo OOP và SOLID.** Chia tầng controller, service và repository. Mỗi class theo một interface, nằm trong một file riêng và nhận phụ thuộc qua constructor. Code được refactor sau khi unit test đạt, rồi chạy lại test.
 - **TanStack Query giữ dữ liệu từ server, Zustand giữ state của giao diện.** Không chép dữ liệu từ server sang Zustand, để luồng dữ liệu chỉ có một nguồn và dễ debug.
 - **Theme của trang là theme của Astryx.** Agent kiến trúc đặt giá trị cho theme, các khối dùng component và biến của Astryx.
-- **Khối được biên dịch một lần khi lưu vào thư viện.** StyleX tạo CSS lúc biên dịch, nên DB lưu cả mã nguồn lẫn JS và CSS đã biên dịch. Runtime chỉ việc tải về, không phải rebuild app.
+- **Khối được biên dịch một lần khi lưu vào thư viện.** DB lưu mã nguồn, JS đã biên dịch và danh sách quy tắc CSS của khối. Runtime chỉ việc tải về, không phải rebuild app.
+- **Mỗi trang có một file CSS, ghép từ quy tắc của mọi khối trong trang.** Không nạp CSS riêng cho từng khối: StyleX đánh số thứ tự ưu tiên theo tập quy tắc nó nhận được, nên các file tách rời sẽ ghi đè lẫn nhau.
+- **Khối chỉ import từ danh sách thư viện dùng chung** (React, Astryx, StyleX…). Các thư viện này build một lần và nạp qua import map, nên khối không mang theo bản React riêng.
 - **Khối và blueprint được định nghĩa bằng JSON Schema**, và máy chủ MCP dùng chung code kiểm tra với runtime. Nhờ vậy, blueprint được MCP chấp nhận cũng hợp lệ với runtime.
 - **Khóa phiên bản Astryx**, vì thư viện này còn ở bản beta.
 
@@ -197,7 +199,8 @@ Nguồn: [Workers](https://developers.cloudflare.com/workers/platform/pricing/),
 
 ### Giới hạn cần kiểm chứng sớm
 
-- **Biên dịch khối trên Workers:** cần thử xem TypeScript và StyleX có biên dịch được ngay trong Workers không, để lưu khối mới mà không cần máy chủ riêng.
+- **Biên dịch khối trên Workers:** đã thử được trong máy bằng `wrangler dev`, xem [kết quả](spikes/block-compile/README.md). Chưa đo thời gian CPU trên Cloudflare thật.
+- **Kiểm tra kiểu của khối mới:** bước biên dịch chỉ bỏ phần kiểu, không báo lỗi kiểu. Cần chọn nơi chạy TypeScript để kiểm tra trước khi khối vào thư viện.
 - **D1:** mỗi DB tối đa 10 GB và xử lý lần lượt từng truy vấn. Trang web cần nhiều hơn phải chia DB hoặc dùng DB ngoài.
 
 ## Khái niệm chính

@@ -9,7 +9,7 @@ Hai mục tiêu quyết định mọi lựa chọn, theo thứ tự:
 
 ## Trạng thái
 
-Đang ở giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Chưa làm bản thử biên dịch khối. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
+Đang ở giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Bản thử biên dịch khối trên Workers đã đạt (`spikes/block-compile`). Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
 
 ## Cấu trúc dự kiến
 

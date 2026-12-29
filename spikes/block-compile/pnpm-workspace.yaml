@@ -1,0 +1,5 @@
+# Keeps this throwaway spike out of the main workspace and lockfile.
+packages: []
+allowBuilds:
+  esbuild: true
+  workerd: true

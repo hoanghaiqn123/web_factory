@@ -1,0 +1,10 @@
+{
+  "name": "block-compile-spike",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // The default "browser" build of the StyleX compiler pulls in all of @babel/standalone.
+  "alias": { "@stylexjs/babel-plugin": "./node_modules/@stylexjs/babel-plugin/lib/index.js" },
+  "assets": { "directory": "./web/dist" },
+  "d1_databases": [{ "binding": "DB", "database_name": "block-compile-spike", "database_id": "local-only" }]
+}
