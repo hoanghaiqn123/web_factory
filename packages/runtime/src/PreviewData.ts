@@ -1,9 +1,12 @@
+import type { Style } from "@web-factory/schema";
 import type { Connection } from "./Flow";
 
 /** What the browser needs to show one page. Contains nothing about backend blocks. */
 export type PreviewData = {
   /** Two letters, such as "vi". */
   language: string;
+  /** The neutral look is used without one. */
+  style?: Style | undefined;
   blocks: {
     id: string;
     /** Block id, such as "fe.hero@1". */

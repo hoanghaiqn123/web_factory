@@ -5,12 +5,13 @@ import { SearchBlocksTool } from "../src/tools/SearchBlocksTool";
 import { Toolbox } from "../src/tools/Toolbox";
 import { FakeBlockRepository } from "./FakeBlockRepository";
 import { FakeProjectRepository } from "./FakeProjectRepository";
+import { FakeStyleRepository } from "./FakeStyleRepository";
 import { LIBRARY, NEWSLETTER } from "./LibraryFixtures";
 
 function createToolbox(library = LIBRARY) {
   const blocks = new FakeBlockRepository(library);
-  const service = new ProjectService(new FakeProjectRepository(), blocks);
-  return new Toolbox([new SearchBlocksTool(blocks), new ApplyBlueprintTool(service, "shop")]);
+  const service = new ProjectService(new FakeProjectRepository(), blocks, new FakeStyleRepository());
+  return new Toolbox([new SearchBlocksTool(blocks, new FakeStyleRepository()), new ApplyBlueprintTool(service, "shop")]);
 }
 
 describe("Toolbox", () => {

@@ -5,6 +5,7 @@ import type {
   GenerateRequestDto,
   GenerateResponseDto,
   ListModelsResponseDto,
+  ListStylesResponseDto,
 } from "@web-factory/api/dtos";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
@@ -31,6 +32,10 @@ export function useAiModels() {
     staleTime: MODELS_STALE_TIME_MS,
     retry: false,
   });
+}
+
+export function useStyles() {
+  return useQuery({ queryKey: ["styles"], queryFn: () => request<ListStylesResponseDto>("/api/styles"), retry: false });
 }
 
 export function useBuildSite() {

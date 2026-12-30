@@ -6,6 +6,7 @@ import type { IBackendLauncher } from "../interfaces/IBackendLauncher";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
 import type { IPreviewService } from "../interfaces/IPreviewService";
 import type { IProjectService } from "../interfaces/IProjectService";
+import type { IStyleRepository } from "../interfaces/IStyleRepository";
 import type { Project } from "../models/Library";
 import { findManifest, isFrontend, resolveBlock } from "./ProjectBlocks";
 
@@ -13,17 +14,22 @@ export class PreviewService implements IPreviewService {
   constructor(
     private readonly projectService: IProjectService,
     private readonly blockRepository: IBlockRepository,
+    private readonly styleRepository: IStyleRepository,
     private readonly backendLauncher: IBackendLauncher,
   ) {}
 
-  async getPage(projectId: string, path: string): Promise<PreviewData> {
+  async getPage(projectId: string, path: string, styleId?: string): Promise<PreviewData> {
     const project = await this.projectService.load(projectId);
     const page = project.blueprint.pages.find((candidate) => matchesPath(candidate.path, path));
     if (!page) throw new AppError("page_not_found", 404, `Dự án "${projectId}" không có trang "${path}".`);
 
+    const style = styleId ? await this.styleRepository.findById(styleId) : project.style;
+    if (styleId && !style) throw new AppError("style_not_found", 404, `Không có phong cách "${styleId}".`);
+
     const connections = project.blueprint.connections.filter(({ from }) => isFrontend(project, from));
     return {
       language: project.blueprint.language,
+      style,
       blocks: page.blocks.map((id) => toPreviewBlock(project, id)),
       links: connections.filter(({ to }) => isFrontend(project, to)),
       serverPorts: [...new Set(connections.filter(({ to }) => !isFrontend(project, to)).map(({ from }) => from))],

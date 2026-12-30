@@ -37,8 +37,8 @@ flowchart TD
 ```
 
 1. Người dùng mô tả trang web bằng ngôn ngữ tự nhiên.
-2. Agent kiến trúc chốt bản thiết kế chung: các trang, style và hợp đồng API.
-3. Agent cha FE và BE chia phần của mình thành các khối trống. Người dùng thấy ngay wireframe của trang.
+2. Agent kiến trúc chốt bản thiết kế chung: các trang, [phong cách](#phong-cách) và hợp đồng API.
+3. Agent cha FE và BE chia phần của mình thành các khối trống. Người dùng thấy wireframe, kéo thả để sửa, và **chỉ khi họ đồng ý thì hệ thống mới ghép khối**.
 4. Các subagent chạy song song, tìm khối phù hợp qua MCP và hoàn thiện phần được giao.
 5. Hệ thống kiểm tra kết quả bằng code thông thường, không tốn token. Nếu có lỗi, chỉ subagent phụ trách phần đó phải sửa.
 6. Runtime tải code của các khối từ thư viện và thay từng wireframe bằng khối hoàn chỉnh.
@@ -71,7 +71,7 @@ Agent cha giao việc bằng dữ liệu có cấu trúc, không bằng đoạn 
   "id": "header",
   "purpose": "Logo, menu, ô tìm kiếm sản phẩm",
   "size": { "width": "full", "height": 72 },
-  "theme": "theme@1",
+  "style": "japandi",
   "ports": { "out": { "search": "string" } }
 }
 ```
@@ -148,7 +148,7 @@ Các quy ước đi kèm:
 - **Khối BE viết cho Workers, không viết cho Node.js thuần.** Workers chỉ hỗ trợ một phần API của Node.js, nên khối ưu tiên API chuẩn web như `fetch`, `Request` và `Response`. Thư viện npm cần chạy được trên Workers mới được dùng.
 - **Code BE viết theo OOP và SOLID.** Chia tầng controller, service và repository. Mỗi class theo một interface, nằm trong một file riêng và nhận phụ thuộc qua constructor. Code được refactor sau khi unit test đạt, rồi chạy lại test.
 - **TanStack Query giữ dữ liệu từ server, Zustand giữ state của giao diện.** Không chép dữ liệu từ server sang Zustand, để luồng dữ liệu chỉ có một nguồn và dễ debug.
-- **Theme của trang là theme của Astryx.** Agent kiến trúc đặt giá trị cho theme, các khối dùng component và biến của Astryx.
+- **Theme của trang là theme của Astryx**, được tính từ [phong cách](#phong-cách) mà agent chọn. Các khối dùng component và biến của Astryx.
 - **Khối được biên dịch một lần khi lưu vào thư viện.** DB lưu mã nguồn, JS đã biên dịch và danh sách quy tắc CSS của khối. Runtime chỉ việc tải về, không phải rebuild app.
 - **Mỗi trang có một file CSS, ghép từ quy tắc của mọi khối trong trang.** Không nạp CSS riêng cho từng khối: StyleX đánh số thứ tự ưu tiên theo tập quy tắc nó nhận được, nên các file tách rời sẽ ghi đè lẫn nhau.
 - **Khối chỉ import từ danh sách thư viện dùng chung** (React, Astryx, StyleX…). Các thư viện này build một lần và nạp qua import map, nên khối không mang theo bản React riêng.
@@ -178,6 +178,8 @@ Sau khi sửa `.env`, chạy lại `pnpm dev`.
 ```bash
 pnpm seed   # nạp các khối và dự án mẫu, rồi in ra địa chỉ để mở
 ```
+
+Các phong cách được `pnpm dev` tự nạp. Thêm `?style=<mã>` vào địa chỉ của trang, như `/preview/newsletter/?style=bauhaus`, để xem thử trang đó trong phong cách khác.
 
 Sau khi nạp khối, nhập mô tả ở `http://localhost:5173` rồi bấm "Tạo trang". Muốn một AI khác, như Claude Code, tự ghép trang thì nối nó vào MCP:
 
@@ -354,7 +356,19 @@ Code của khối chạy tách khỏi hệ thống chính, để lỗi hoặc co
 
 ## Trải nghiệm người dùng
 
-- **Xem trực tiếp:** trang bắt đầu từ màn hình trắng, wireframe hiện ra trước, rồi từng khối bay vào thay thế khi subagent làm xong.
+Màn hình đầu tiên chỉ có một ô nhập "Bạn muốn làm gì?". Sau khi gửi, app chuyển sang màn hình làm việc:
+
+| Vùng | Nội dung |
+|---|---|
+| Menu dọc bên trái | Mặc định thu gọn, chỉ hiện icon kèm chú thích. Chọn model nằm ở trang cài đặt |
+| Thẻ material, khoảng 30% | Bảng màu, chữ và các khối mẫu trong phong cách đang chọn. Ô nhập nằm ở đáy thẻ để yêu cầu sửa tiếp |
+| Thẻ trang web, khoảng 70% | Wireframe, sau đó là trang thật |
+
+Trang của app không cuộn, chỉ nội dung trong hai thẻ cuộn. Người dùng kéo được ranh giới giữa hai thẻ. Trên màn hình nhỏ, hai thẻ thành hai tab.
+
+- **Duyệt wireframe trước:** người dùng kéo thả để đổi thứ tự, thêm hoặc bớt phần của trang. Việc sửa này chạy bằng code, không gọi AI. Ghép khối chỉ bắt đầu khi người dùng bấm đồng ý, nên không tốn token cho bố cục sẽ bị bỏ.
+- **Đổi phong cách lúc nào cũng được**, vì theme tách khỏi blueprint của khối và không cần gọi AI.
+- **Xem trực tiếp:** từng khối bay vào thay thế phần wireframe của nó.
 - **Đổi chiều không gian:** lật góc nhìn để ra phía sau giao diện, thấy các khối BE và dữ liệu chạy giữa chúng. Khi bấm một nút ở mặt trước, có thể theo dõi yêu cầu đó đi qua từng khối ở mặt sau.
 - **Chuyển cảnh liền mạch:** mọi lần chuyển trang đều có hoạt ảnh. Người dùng bật chế độ giảm chuyển động trên thiết bị sẽ thấy phiên bản đơn giản hơn.
 
@@ -385,11 +399,28 @@ Hai nguyên tắc giữ cho việc cập nhật an toàn:
 - **Phiên bản đã phát hành thì không sửa.** Thay đổi sẽ tạo phiên bản mới, nên trang web cũ không tự nhiên bị hỏng.
 - **Code từ DB luôn chạy trong [môi trường cách ly](#môi-trường-cách-ly)**, vì một phần code này do AI viết. Dự án chỉ truy cập được những tài nguyên mà các khối của nó đã khai báo.
 
+## Phong cách
+
+Mỗi phong cách là một file JSON ngắn: bốn màu, hai font, độ bo góc, viền, bóng, hoạ tiết nền và nhịp chuyển động. Code tính ra toàn bộ theme của Astryx từ đó, nên AI chỉ cần ghi mã của phong cách vào blueprint, ví dụ `"style": "japandi"`.
+
+- **12 phong cách có sẵn:** Japandi, Neo-brutalism, Editorial, Swiss, Aurora, Cyberpunk, Retro 70s, Art Deco, Botanical, Candy Pop, Quiet Luxury và Bauhaus.
+- **Màu được giữ đúng như đã chọn.** Màu chữ phụ, màu liên kết và chữ trên nút được tính để luôn đọc được (độ tương phản từ 4,5). Phong cách có màu chữ hoặc màu nhấn khó nhìn thì bị từ chối.
+- **Lưu trong bảng `styles` của D1.** File gốc nằm ở `packages/styles/seeds`. `pnpm dev` tự nạp vào DB trên máy. Với môi trường mới, chạy `pnpm seed:styles --remote` sau khi chạy migration. Chạy lại nhiều lần cũng không ghi đè phong cách đã có.
+- **Phong cách đã phát hành thì không sửa**, giống như khối, để trang cũ không tự đổi diện mạo. Muốn khác thì tạo mã mới.
+
+Bước sau, app tự tạo phong cách mới theo yêu cầu của người dùng: AI viết file JSON này, code kiểm tra bằng cùng một bộ quy tắc rồi lưu vào `styles`. Một lệnh xuất sẽ ghi các phong cách mới ra `packages/styles/seeds` để mang sang môi trường khác.
+
 ## Lộ trình
 
 - [x] **Giai đoạn 1: Chứng minh ý tưởng.** Định dạng khối và blueprint, khoảng 10–15 khối FE và BE, máy chủ MCP, runtime dựng trang, BE chạy trong Dynamic Workers. Kiểm chứng việc biên dịch khối trên Workers. Dùng một agent duy nhất và đo token để có số liệu gốc.
-- [ ] **Giai đoạn 2: Nhiều agent.** Agent kiến trúc, agent cha, subagent, theme và hợp đồng API. Khối mới cần người duyệt. So sánh token và thời gian với giai đoạn 1.
-- [ ] **Giai đoạn 3: Xem trực tiếp.** Khung chat, wireframe, hoạt ảnh các khối bay vào, sửa trang bằng lời.
+- [ ] **Giai đoạn 2: Nhiều agent.** Agent kiến trúc, agent cha, subagent và hợp đồng API. Khối mới cần người duyệt. So sánh token và thời gian với giai đoạn 1.
+- [ ] **Giai đoạn 3: Thiết kế và xem trực tiếp.** Làm trước giai đoạn 2.
+  - [x] Hệ thống phong cách: 12 phong cách trong DB, agent tự chọn theo chủ đề.
+  - [ ] Bố cục app mới: màn hình mở đầu, menu dọc, hai thẻ và trang cài đặt.
+  - [ ] Wireframe: AI đề xuất, người dùng kéo thả và duyệt, rồi mới ghép khối.
+  - [ ] Thêm kiểu bố cục cho các khối chính, để các phong cách khác nhau rõ hơn.
+  - [ ] App tự tạo phong cách mới theo yêu cầu, và xuất ra seed.
+  - [ ] Sửa trang bằng lời, sửa chữ trực tiếp và hoạt ảnh các khối bay vào.
 - [ ] **Giai đoạn 4: Góc nhìn backend.** Lật không gian, hiển thị luồng dữ liệu đang chạy, debug từng kết nối.
 - [ ] **Giai đoạn 5: Xuất mã nguồn.** Dự án TypeScript hoàn chỉnh, triển khai được lên Cloudflare.
 - [ ] **Giai đoạn 6: Thư viện tự lớn.** Chế độ duyệt tự động, thu hồi khối, quản lý phiên bản.

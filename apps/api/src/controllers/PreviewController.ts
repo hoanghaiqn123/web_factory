@@ -18,7 +18,7 @@ export class PreviewController implements IPreviewController {
     const base = `/preview/${projectId}`;
     const { origin, pathname } = new URL(context.req.url);
     const path = pathname.slice(base.length).replace(/\/$/, "") || "/";
-    const data = await this.previewService.getPage(projectId, path);
+    const data = await this.previewService.getPage(projectId, path, context.req.query("style"));
     return this.pageRenderer.render(data, {
       origin,
       stylesUrl: `${base}/_/styles.css`,

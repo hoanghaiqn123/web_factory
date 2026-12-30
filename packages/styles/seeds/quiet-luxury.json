@@ -1,0 +1,23 @@
+{
+  "id": "quiet-luxury",
+  "name": "Quiet Luxury",
+  "description": "Beige and espresso with thin elegant serifs. Fits jewellery, beauty, interiors and weddings.",
+  "scheme": "light",
+  "colors": {
+    "background": "#ece5dc",
+    "surface": "#f7f3ed",
+    "text": "#2b211b",
+    "accent": "#7a5638"
+  },
+  "fonts": {
+    "heading": "cormorant-garamond",
+    "body": "be-vietnam-pro"
+  },
+  "headingWeight": 400,
+  "typeRatio": 1.45,
+  "radius": 0,
+  "border": 1,
+  "shadow": "none",
+  "pattern": "none",
+  "motion": "standard"
+}

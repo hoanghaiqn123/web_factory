@@ -8,6 +8,7 @@ import { Toolbox } from "../src/tools/Toolbox";
 import { FakeAiService } from "./FakeAiService";
 import { FakeBlockRepository } from "./FakeBlockRepository";
 import { FakeProjectRepository } from "./FakeProjectRepository";
+import { FakeStyleRepository } from "./FakeStyleRepository";
 import { LIBRARY, NEWSLETTER } from "./LibraryFixtures";
 
 const REQUEST = { projectId: "shop", provider: "deepseek", model: "m", prompt: "Trang đăng ký" } as const;
@@ -17,8 +18,8 @@ function build(answers: Partial<AiResponse>[]) {
   const ai = new FakeAiService(answers);
   const blocks = new FakeBlockRepository(LIBRARY);
   const projects = new FakeProjectRepository();
-  const service = new ProjectService(projects, blocks);
-  const agent = new SiteAgent(ai, (id) => new Toolbox([new SearchBlocksTool(blocks), new ApplyBlueprintTool(service, id)]));
+  const service = new ProjectService(projects, blocks, new FakeStyleRepository());
+  const agent = new SiteAgent(ai, (id) => new Toolbox([new SearchBlocksTool(blocks, new FakeStyleRepository()), new ApplyBlueprintTool(service, id)]));
   return { result: agent.build(REQUEST), ai, projects };
 }
 

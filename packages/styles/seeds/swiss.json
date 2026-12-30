@@ -1,0 +1,23 @@
+{
+  "id": "swiss",
+  "name": "Swiss",
+  "description": "Strict grid, bold sans-serif and pure red on white. Fits agencies, architecture and portfolios.",
+  "scheme": "light",
+  "colors": {
+    "background": "#f5f5f3",
+    "surface": "#ffffff",
+    "text": "#0b0b0b",
+    "accent": "#d7000f"
+  },
+  "fonts": {
+    "heading": "inter",
+    "body": "inter"
+  },
+  "headingWeight": 700,
+  "typeRatio": 1.4,
+  "radius": 0,
+  "border": 1,
+  "shadow": "none",
+  "pattern": "grid",
+  "motion": "crisp"
+}

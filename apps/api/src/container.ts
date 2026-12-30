@@ -9,6 +9,7 @@ import { BlockController } from "./controllers/BlockController";
 import { McpController } from "./controllers/McpController";
 import { PreviewController } from "./controllers/PreviewController";
 import { ProjectController } from "./controllers/ProjectController";
+import { StyleController } from "./controllers/StyleController";
 import type { Env } from "./Env";
 import type { IAiController } from "./interfaces/IAiController";
 import type { IAiProvider } from "./interfaces/IAiProvider";
@@ -18,6 +19,7 @@ import type { IMcpController } from "./interfaces/IMcpController";
 import type { IMiddleware } from "./interfaces/IMiddleware";
 import type { IPreviewController } from "./interfaces/IPreviewController";
 import type { IProjectController } from "./interfaces/IProjectController";
+import type { IStyleController } from "./interfaces/IStyleController";
 import type { IToolbox } from "./interfaces/IToolbox";
 import { DevelopmentOnlyMiddleware } from "./middlewares/DevelopmentOnlyMiddleware";
 import { ErrorHandler } from "./middlewares/ErrorHandler";
@@ -28,6 +30,7 @@ import { DeepSeekProvider } from "./providers/DeepSeekProvider";
 import { OpenAiProvider } from "./providers/OpenAiProvider";
 import { BlockRepository } from "./repositories/BlockRepository";
 import { ProjectRepository } from "./repositories/ProjectRepository";
+import { StyleRepository } from "./repositories/StyleRepository";
 import { AiService } from "./services/AiService";
 import { BackendLauncher } from "./services/BackendLauncher";
 import { BlockCompiler } from "./services/BlockCompiler";
@@ -35,6 +38,7 @@ import { BlockService } from "./services/BlockService";
 import { PageRenderer } from "./services/PageRenderer";
 import { PreviewService } from "./services/PreviewService";
 import { ProjectService } from "./services/ProjectService";
+import { StyleService } from "./services/StyleService";
 import { ApplyBlueprintTool } from "./tools/ApplyBlueprintTool";
 import { SearchBlocksTool } from "./tools/SearchBlocksTool";
 import { Toolbox } from "./tools/Toolbox";
@@ -45,6 +49,7 @@ export type Container = {
   aiController: IAiController;
   blockController: IBlockController;
   projectController: IProjectController;
+  styleController: IStyleController;
   mcpController: IMcpController;
   previewController: IPreviewController;
   developmentOnly: IMiddleware;
@@ -56,19 +61,21 @@ export type Container = {
 export function createContainer(env: Env): Container {
   const aiService = new AiService(createAiProviders(env));
   const blockRepository = new BlockRepository(env.DB);
-  const projectService = new ProjectService(new ProjectRepository(env.DB), blockRepository);
+  const styleRepository = new StyleRepository(env.DB);
+  const projectService = new ProjectService(new ProjectRepository(env.DB), blockRepository, styleRepository);
   const blockCompiler = new BlockCompiler(new Set(Object.keys(importMap.imports)));
   const backendLauncher = new BackendLauncher(env.LOADER, runtimeCode, (projectId) =>
     exports.DatabaseBinding({ props: { projectId } }),
   );
-  const previewService = new PreviewService(projectService, blockRepository, backendLauncher);
+  const previewService = new PreviewService(projectService, blockRepository, styleRepository, backendLauncher);
   const createToolbox = (projectId: string): IToolbox =>
-    new Toolbox([new SearchBlocksTool(blockRepository), new ApplyBlueprintTool(projectService, projectId)]);
+    new Toolbox([new SearchBlocksTool(blockRepository, styleRepository), new ApplyBlueprintTool(projectService, projectId)]);
 
   return {
     aiController: new AiController(aiService),
     blockController: new BlockController(new BlockService(blockRepository, blockCompiler)),
     projectController: new ProjectController(projectService, new SiteAgent(aiService, createToolbox)),
+    styleController: new StyleController(new StyleService(styleRepository)),
     mcpController: new McpController(createToolbox),
     previewController: new PreviewController(previewService, new PageRenderer(importMap)),
     developmentOnly: new DevelopmentOnlyMiddleware(env.ENVIRONMENT),

@@ -1,0 +1,23 @@
+{
+  "id": "bauhaus",
+  "name": "Bauhaus",
+  "description": "Primary blue on off-white with geometric shapes. Fits design schools, museums and workshops.",
+  "scheme": "light",
+  "colors": {
+    "background": "#f3ecdd",
+    "surface": "#fffaf0",
+    "text": "#1a1a1a",
+    "accent": "#1d4ed8"
+  },
+  "fonts": {
+    "heading": "oswald",
+    "body": "inter"
+  },
+  "headingWeight": 600,
+  "typeRatio": 1.4,
+  "radius": 0,
+  "border": 2,
+  "shadow": "hard",
+  "pattern": "none",
+  "motion": "crisp"
+}

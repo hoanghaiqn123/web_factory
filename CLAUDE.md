@@ -9,7 +9,7 @@ Hai mục tiêu quyết định mọi lựa chọn, theo thứ tự:
 
 ## Trạng thái
 
-Đã xong giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Bản thử biên dịch khối trên Workers đã đạt (`spikes/block-compile`). Đã có định dạng và code kiểm tra của khối, blueprint (`packages/schema`). Trang mẫu 3 khối đã chạy được với BE trong Dynamic Worker (`apps/api/examples`). Máy chủ MCP và agent tạo trang từ mô tả đã chạy được với DeepSeek. Thư viện đã có 16 khối (`packages/blocks`). Đã đo token so với cách để AI viết toàn bộ code (`pnpm measure`), kết quả trong README. Giai đoạn tiếp theo chờ người dùng chọn. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
+Đã xong giai đoạn 1 của lộ trình trong README. Đã có khung dự án, lớp kết nối model AI (`apps/api`) và màn hình chọn model (`apps/web`). Bản thử biên dịch khối trên Workers đã đạt (`spikes/block-compile`). Đã có định dạng và code kiểm tra của khối, blueprint (`packages/schema`). Trang mẫu 3 khối đã chạy được với BE trong Dynamic Worker (`apps/api/examples`). Máy chủ MCP và agent tạo trang từ mô tả đã chạy được với DeepSeek. Thư viện đã có 16 khối (`packages/blocks`). Đã đo token so với cách để AI viết toàn bộ code (`pnpm measure`), kết quả trong README. Đang làm giai đoạn 3 trước giai đoạn 2, theo các bước trong lộ trình. Đã xong hệ thống phong cách (`packages/styles`), tiếp theo là bố cục app mới. Dùng skill `start-phase` để bắt đầu hoặc làm tiếp một giai đoạn.
 
 ## Cấu trúc dự kiến
 
@@ -23,6 +23,7 @@ Monorepo pnpm. Chỉ tạo thư mục khi giai đoạn hiện tại cần đến
 | `packages/compiler` | Biên dịch khối và ghép CSS, chạy được trên Workers |
 | `packages/runtime` | Hiển thị trang và chạy luồng BE. `pnpm build:runtime` tạo `dist`, các lệnh ở thư mục gốc tự chạy bước này |
 | `packages/blocks` | Mã nguồn các khối ban đầu, chia `fe/` và `be/` |
+| `packages/styles` | Tính theme từ phong cách, và các phong cách ban đầu trong `seeds/` |
 | `packages/exporter` | Xuất mã nguồn (giai đoạn 5) |
 
 ## Ràng buộc
@@ -30,7 +31,7 @@ Monorepo pnpm. Chỉ tạo thư mục khi giai đoạn hiện tại cần đến
 - TypeScript `strict` cho toàn bộ dự án, gồm cả MCP. Không dùng `any`; dữ liệu chưa rõ kiểu thì dùng `unknown` rồi kiểm tra.
 - Mọi code BE phải chạy được trên Cloudflare Workers. Không dùng Docker, máy chủ riêng hoặc DB ngoài D1 và SQLite trong Durable Objects khi chưa được người dùng đồng ý.
 - Code BE viết theo OOP và SOLID: mỗi class `implements` một interface và nằm trong một file riêng, phụ thuộc truyền qua constructor. Chi tiết trong `.claude/rules/backend-oop.md`.
-- `packages/schema` là nguồn định nghĩa duy nhất của khối và blueprint. Không khai báo lại các kiểu này ở nơi khác.
+- `packages/schema` là nguồn định nghĩa duy nhất của khối, blueprint và phong cách. Không khai báo lại các kiểu này ở nơi khác.
 - Việc làm được bằng code thường thì không gọi model AI: kiểm tra, ghép blueprint, sinh code từ template, xuất mã nguồn.
 - Không thêm thư viện hoặc dịch vụ mới khi chưa chạy skill `cloudflare-check`.
 - Không làm tính năng của giai đoạn sau. Nếu thấy cần, nêu ra và hỏi.

@@ -6,8 +6,9 @@
     "./dtos": "./src/dtos/index.ts"
   },
   "scripts": {
-    "dev": "CI=true wrangler d1 migrations apply DB --local && wrangler dev --var ENVIRONMENT:development",
+    "dev": "CI=true wrangler d1 migrations apply DB --local && pnpm seed:styles --local && wrangler dev --var ENVIRONMENT:development",
     "seed": "node scripts/seed.mjs",
+    "seed:styles": "node scripts/seed-styles.mjs",
     "measure": "node scripts/measure-tokens.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

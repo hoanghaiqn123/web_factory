@@ -16,6 +16,7 @@ const SYSTEM_PROMPT = `You build websites by assembling blocks from a library. Y
 
 Rules:
 - Use only the blocks, props and ports that search_blocks returned.
+- Pick the style that suits the subject and the mood of the request.
 - Put fe. blocks on pages. Never put be. blocks on a page: reach them through connections.
 - Connect every in and out port of every block you use, also the ones for failures. One port may have several connections: a saved row can go back to the form and also refresh a list.
 - Write the site and the note in the language the request is written in, whatever place it is about and whatever language the defaults are in. Leave out props whose default already fits.

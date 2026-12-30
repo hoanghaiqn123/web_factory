@@ -1,0 +1,23 @@
+{
+  "id": "retro-seventies",
+  "name": "Retro 70s",
+  "description": "Cream, brown and burnt orange with round shapes. Fits coffee, food, vinyl and vintage shops.",
+  "scheme": "light",
+  "colors": {
+    "background": "#f7e7ce",
+    "surface": "#fff6e6",
+    "text": "#4a2513",
+    "accent": "#c2410c"
+  },
+  "fonts": {
+    "heading": "bricolage-grotesque",
+    "body": "nunito"
+  },
+  "headingWeight": 700,
+  "typeRatio": 1.35,
+  "radius": 4,
+  "border": 2,
+  "shadow": "none",
+  "pattern": "none",
+  "motion": "expressive"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "art-deco",
+  "name": "Art Deco",
+  "description": "Deep green with gold lines and elegant serifs. Fits hotels, bars, galas and weddings.",
+  "scheme": "dark",
+  "colors": {
+    "background": "#0d2420",
+    "surface": "#14332d",
+    "text": "#f5ecd7",
+    "accent": "#d4a94e"
+  },
+  "fonts": {
+    "heading": "playfair-display",
+    "body": "cormorant-garamond"
+  },
+  "headingWeight": 500,
+  "typeRatio": 1.4,
+  "radius": 0,
+  "border": 1,
+  "shadow": "none",
+  "pattern": "lines",
+  "motion": "standard"
+}

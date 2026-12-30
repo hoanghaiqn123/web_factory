@@ -1,6 +1,7 @@
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
+import { StyleProvider } from "@web-factory/styles";
 import { createRoot } from "react-dom/client";
 import type { PreviewData, PreviewUrls } from "../PreviewData";
 import { loadMessages } from "./loadMessages";
@@ -26,10 +27,18 @@ document.addEventListener("click", (event) => {
 
 const messages = await loadMessages(data.language, (language) => import(`${urls.locales}/${language}.js`));
 
+const page = (
+  <InternationalizationProvider locale={data.language} messages={messages}>
+    <PreviewPage data={data} flowUrl={urls.flows} loadBlock={(use) => import(`${urls.blocks}/${use}.js`)} />
+  </InternationalizationProvider>
+);
+
 createRoot(root).render(
-  <Theme theme={neutralTheme}>
-    <InternationalizationProvider locale={data.language} messages={messages}>
-      <PreviewPage data={data} flowUrl={urls.flows} loadBlock={(use) => import(`${urls.blocks}/${use}.js`)} />
-    </InternationalizationProvider>
-  </Theme>,
+  data.style ? (
+    <StyleProvider style={data.style} minHeight="100dvh">
+      {page}
+    </StyleProvider>
+  ) : (
+    <Theme theme={neutralTheme}>{page}</Theme>
+  ),
 );

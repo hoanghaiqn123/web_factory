@@ -10,3 +10,6 @@ export type { BlueprintDraft, BlueprintPatch } from "./BlueprintPatch";
 export { describeBlock } from "./DescribeBlock";
 export { matchesPath } from "./PagePath";
 export { listPublicColumns } from "./Privacy";
+export { getContrast, mixColors } from "./Color";
+export { FONT_IDS, parseStyle, styleIdSchema, styleSchema } from "./Style";
+export type { FontId, Style } from "./Style";

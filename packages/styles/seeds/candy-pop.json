@@ -1,0 +1,23 @@
+{
+  "id": "candy-pop",
+  "name": "Candy Pop",
+  "description": "Playful pink with very round shapes. Fits kids, sweets, nail salons and parties.",
+  "scheme": "light",
+  "colors": {
+    "background": "#ffe9f3",
+    "surface": "#ffffff",
+    "text": "#4a1237",
+    "accent": "#d81b7a"
+  },
+  "fonts": {
+    "heading": "baloo-2",
+    "body": "nunito"
+  },
+  "headingWeight": 700,
+  "typeRatio": 1.3,
+  "radius": 4,
+  "border": 0,
+  "shadow": "soft",
+  "pattern": "dots",
+  "motion": "expressive"
+}

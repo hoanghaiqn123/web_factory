@@ -4,12 +4,14 @@ import { AppError } from "../errors/AppError";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
 import type { IProjectRepository } from "../interfaces/IProjectRepository";
 import type { IProjectService } from "../interfaces/IProjectService";
+import type { IStyleRepository } from "../interfaces/IStyleRepository";
 import type { LibraryBlock, Project } from "../models/Library";
 
 export class ProjectService implements IProjectService {
   constructor(
     private readonly projectRepository: IProjectRepository,
     private readonly blockRepository: IBlockRepository,
+    private readonly styleRepository: IStyleRepository,
   ) {}
 
   async saveBlueprint(id: string, input: unknown): Promise<void> {
@@ -38,14 +40,27 @@ export class ProjectService implements IProjectService {
   async load(id: string): Promise<Project> {
     const blueprint = await this.projectRepository.findBlueprint(id);
     if (!blueprint) throw new AppError("project_not_found", 404, `Không có dự án "${id}".`);
-    return { id, blueprint, library: await this.findLibrary(blueprint) };
+    const [library, style] = await Promise.all([
+      this.findLibrary(blueprint),
+      blueprint.style ? this.styleRepository.findById(blueprint.style) : undefined,
+    ]);
+    return { id, blueprint, library, style };
   }
 
   private async check(input: unknown): Promise<CheckResult<Blueprint>> {
     // The structure has to be right before the block ids can be read. parseBlueprint reports it when it is not.
     const structure = blueprintSchema.safeParse(input);
-    const library = await this.findLibrary(structure.success ? structure.data : undefined);
-    return parseBlueprint(input, toManifests(library));
+    const blueprint = structure.success ? structure.data : undefined;
+    const [library, styleErrors] = await Promise.all([this.findLibrary(blueprint), this.findStyleErrors(blueprint?.style)]);
+    const result = parseBlueprint(input, toManifests(library));
+    if (styleErrors.length === 0) return result;
+    return { ok: false, errors: [...styleErrors, ...(result.ok ? [] : result.errors)] };
+  }
+
+  private async findStyleErrors(id: string | undefined): Promise<SchemaError[]> {
+    if (!id || (await this.styleRepository.findById(id))) return [];
+    const styles = await this.styleRepository.list();
+    return [{ path: "style", message: `There is no style "${id}". Available: ${styles.map((style) => style.id).join(", ")}` }];
   }
 
   private async findLibrary(blueprint: Blueprint | undefined): Promise<Map<string, LibraryBlock>> {

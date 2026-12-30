@@ -1,0 +1,23 @@
+{
+  "id": "japandi",
+  "name": "Japandi",
+  "description": "Calm warm paper tones with sage green. Fits wellness, yoga, ceramics and slow living.",
+  "scheme": "light",
+  "colors": {
+    "background": "#f4efe6",
+    "surface": "#fbf8f2",
+    "text": "#2f2a25",
+    "accent": "#5f6f52"
+  },
+  "fonts": {
+    "heading": "lora",
+    "body": "be-vietnam-pro"
+  },
+  "headingWeight": 500,
+  "typeRatio": 1.25,
+  "radius": 1,
+  "border": 1,
+  "shadow": "none",
+  "pattern": "none",
+  "motion": "standard"
+}

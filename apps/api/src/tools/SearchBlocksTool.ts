@@ -1,6 +1,7 @@
 import { describeBlock } from "@web-factory/schema";
 import { z } from "zod";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
+import type { IStyleRepository } from "../interfaces/IStyleRepository";
 import type { ITool } from "../interfaces/ITool";
 import type { ToolResult } from "../models/Tool";
 
@@ -11,19 +12,26 @@ const inputSchema = z.object({
 
 export class SearchBlocksTool implements ITool {
   readonly name = "search_blocks";
-  readonly description = "Finds library blocks for all parts of a site in one call. Returns their props and ports.";
+  readonly description = "Finds library blocks for all parts of a site in one call. Returns their props and ports, and the styles a site can have.";
   readonly inputSchema = inputSchema;
 
-  constructor(private readonly blockRepository: IBlockRepository) {}
+  constructor(
+    private readonly blockRepository: IBlockRepository,
+    private readonly styleRepository: IStyleRepository,
+  ) {}
 
   async run(input: unknown): Promise<ToolResult> {
     const { queries } = inputSchema.parse(input);
     const words = queries.flatMap((query) => query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
-    const manifests = await this.blockRepository.search([...new Set(words)], MAX_RESULTS);
+    const [manifests, styles] = await Promise.all([
+      this.blockRepository.search([...new Set(words)], MAX_RESULTS),
+      this.styleRepository.list(),
+    ]);
     if (manifests.length === 0) return { text: "The library is empty." };
     const lines = manifests.map(describeBlock);
     // Without this, models search again for the parts they did not find.
     if (manifests.length < MAX_RESULTS) lines.push("This is the whole library. Searching again finds nothing more.");
+    if (styles.length > 0) lines.push("Styles:", ...styles.map(({ id, description }) => `${id}: ${description}`));
     return { text: lines.join("\n") };
   }
 }

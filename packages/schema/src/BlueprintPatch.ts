@@ -8,6 +8,7 @@ import type { SchemaError } from "./SchemaError";
  */
 export const blueprintPatchSchema = z.object({
   language: z.string().optional().describe('Language of the site, such as "en" or "vi". Required for a new site'),
+  style: z.string().optional().describe("Id of a style from search_blocks. Required for a new site"),
   blocks: z
     .array(
       z.object({
@@ -30,6 +31,7 @@ export type BlueprintPatch = z.infer<typeof blueprintPatchSchema>;
 /** A blueprint that has not been checked yet. */
 export type BlueprintDraft = {
   language?: string | undefined;
+  style?: string | undefined;
   blocks: NonNullable<BlueprintPatch["blocks"]>;
   pages: NonNullable<BlueprintPatch["pages"]>;
   connections: NonNullable<BlueprintPatch["connections"]>;
@@ -56,6 +58,7 @@ export function applyPatch(current: BlueprintDraft | Blueprint | undefined, patc
   const isPresent = (reference: string) => !gone.has(reference.split(".")[0] ?? "");
   return {
     language: patch.language ?? current?.language,
+    style: patch.style ?? current?.style,
     blocks: [...blocks.values()],
     pages: [...pages.values()].map((page) => ({ ...page, blocks: page.blocks.filter(isPresent) })),
     connections: [...connections.values()].filter(({ from, to }) => isPresent(from) && isPresent(to)),

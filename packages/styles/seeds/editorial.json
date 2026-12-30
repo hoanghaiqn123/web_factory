@@ -1,0 +1,23 @@
+{
+  "id": "editorial",
+  "name": "Editorial",
+  "description": "Magazine look with large serif headings and one red accent. Fits blogs, fashion and storytelling.",
+  "scheme": "light",
+  "colors": {
+    "background": "#ffffff",
+    "surface": "#ffffff",
+    "text": "#161616",
+    "accent": "#c1121f"
+  },
+  "fonts": {
+    "heading": "playfair-display",
+    "body": "lora"
+  },
+  "headingWeight": 500,
+  "typeRatio": 1.45,
+  "radius": 0,
+  "border": 0,
+  "shadow": "none",
+  "pattern": "none",
+  "motion": "standard"
+}

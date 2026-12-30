@@ -1,0 +1,23 @@
+{
+  "id": "cyberpunk",
+  "name": "Cyberpunk",
+  "description": "Black with neon green and monospace type. Fits games, esports, music and hacker events.",
+  "scheme": "dark",
+  "colors": {
+    "background": "#08090c",
+    "surface": "#12151b",
+    "text": "#e6f5ee",
+    "accent": "#1fe88f"
+  },
+  "fonts": {
+    "heading": "jetbrains-mono",
+    "body": "jetbrains-mono"
+  },
+  "headingWeight": 700,
+  "typeRatio": 1.25,
+  "radius": 0,
+  "border": 1,
+  "shadow": "glow",
+  "pattern": "grid",
+  "motion": "crisp"
+}

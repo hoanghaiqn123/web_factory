@@ -40,6 +40,7 @@ describe("preview on a real Worker", () => {
     folder = await mkdtemp(join(tmpdir(), "web-factory-"));
     const persist = join(folder, "state");
     await run("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--local", "--persist-to", persist], { cwd: ROOT, env: { ...process.env, CI: "true" } });
+    await run("node", ["scripts/seed-styles.mjs", "--local", "--persist-to", persist], { cwd: ROOT });
     worker = await unstable_startWorker({
       config: join(ROOT, "wrangler.jsonc"),
       envFiles: [],
@@ -75,6 +76,14 @@ describe("preview on a real Worker", () => {
     expect((await send("GET", "/preview/_/blocks/fe.hero@1.js")).headers.get("access-control-allow-origin")).toBe("*");
     expect((await send("GET", "/preview/shop/missing")).status).toBe(404);
     expect((await send("GET", "/preview/none/")).status).toBe(404);
+  });
+
+  it("shows a page in another style without saving it", async () => {
+    const { styles } = (await send("GET", "/api/styles")).json() as { styles: { id: string }[] };
+    expect(styles.map(({ id }) => id)).toContain("bauhaus");
+    expect((await send("GET", "/preview/shop/?style=bauhaus")).text).toContain('"id":"bauhaus"');
+    expect((await send("GET", "/preview/shop/")).text).not.toContain('"id":"bauhaus"');
+    expect((await send("GET", "/preview/shop/?style=none")).status).toBe(404);
   });
 
   it("finds blocks through MCP, best match first, without their source", async () => {

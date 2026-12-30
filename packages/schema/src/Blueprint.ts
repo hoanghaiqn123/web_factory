@@ -2,6 +2,7 @@ import { z } from "zod";
 import { blockIdSchema, resolveProps } from "./Block";
 import type { BlockManifest } from "./Block";
 import { findPrivacyErrors } from "./Privacy";
+import { styleIdSchema } from "./Style";
 import { toSchemaErrors } from "./SchemaError";
 import type { CheckResult, SchemaError } from "./SchemaError";
 import { matchesPath } from "./PagePath";
@@ -22,6 +23,8 @@ const pagePathSchema = z
 export const blueprintSchema = z.strictObject({
   /** Language of the site. Sets the built-in texts of components, such as "Required". */
   language: z.string().regex(/^[a-z]{2}$/, mustLookLike('"en" or "vi"')),
+  /** Id of a style in the library. Sites without one get the neutral look. */
+  style: styleIdSchema.optional(),
   blocks: z.array(
     z.strictObject({ id: instanceIdSchema, use: blockIdSchema, props: z.record(z.string(), z.unknown()).optional() }),
   ),

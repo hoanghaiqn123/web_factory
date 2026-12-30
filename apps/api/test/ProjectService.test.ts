@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { ProjectService } from "../src/services/ProjectService";
 import { FakeBlockRepository } from "./FakeBlockRepository";
 import { FakeProjectRepository } from "./FakeProjectRepository";
-import { LIBRARY, NEWSLETTER } from "./LibraryFixtures";
+import { FakeStyleRepository } from "./FakeStyleRepository";
+import { LIBRARY, NEWSLETTER, STYLE } from "./LibraryFixtures";
 
 describe("ProjectService", () => {
   const projects = new FakeProjectRepository();
-  const service = new ProjectService(projects, new FakeBlockRepository(LIBRARY));
+  const service = new ProjectService(projects, new FakeBlockRepository(LIBRARY), new FakeStyleRepository());
 
   it("saves a valid blueprint and loads it with its blocks", async () => {
     await service.saveBlueprint("shop", NEWSLETTER);
@@ -23,6 +24,15 @@ describe("ProjectService", () => {
     });
     await expect(service.saveBlueprint("bad", undefined)).rejects.toMatchObject({ code: "invalid_blueprint" });
     await expect(service.load("bad")).rejects.toMatchObject({ code: "project_not_found", status: 404 });
+  });
+
+  it("loads the style of the site and reports one that does not exist", async () => {
+    await service.saveBlueprint("styled", { ...NEWSLETTER, style: STYLE.id });
+    expect((await service.load("styled")).style).toEqual(STYLE);
+    expect(await service.patchBlueprint("styled", { style: "vaporwave" })).toEqual([
+      { path: "style", message: 'There is no style "vaporwave". Available: japandi' },
+    ]);
+    expect(await service.patchBlueprint("styled", { style: STYLE.id })).toEqual([]);
   });
 
   it("drops wrong connections from the draft, so that they need no removal", async () => {

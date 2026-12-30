@@ -6,16 +6,17 @@ import { ProjectService } from "../src/services/ProjectService";
 import { FakeBackendLauncher } from "./FakeBackendLauncher";
 import { FakeBlockRepository } from "./FakeBlockRepository";
 import { FakeProjectRepository } from "./FakeProjectRepository";
+import { FakeStyleRepository } from "./FakeStyleRepository";
 import { LIBRARY, NEWSLETTER } from "./LibraryFixtures";
 
 const blocks = new FakeBlockRepository(LIBRARY);
-const projects = new ProjectService(new FakeProjectRepository(), blocks);
+const projects = new ProjectService(new FakeProjectRepository(), blocks, new FakeStyleRepository());
 let launcher: FakeBackendLauncher;
 let service: PreviewService;
 
 beforeEach(async () => {
   launcher = new FakeBackendLauncher();
-  service = new PreviewService(projects, blocks, launcher);
+  service = new PreviewService(projects, blocks, new FakeStyleRepository(), launcher);
   await projects.saveBlueprint("shop", { ...NEWSLETTER, pages: [...NEWSLETTER.pages, { path: "/news/:id", blocks: ["hero"] }] });
 });
 

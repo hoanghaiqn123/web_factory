@@ -1,0 +1,23 @@
+{
+  "id": "neo-brutalism",
+  "name": "Neo-brutalism",
+  "description": "Loud flat colors, thick borders and hard shadows. Fits startups, events and bold creative brands.",
+  "scheme": "light",
+  "colors": {
+    "background": "#ffd84d",
+    "surface": "#fffdf5",
+    "text": "#111111",
+    "accent": "#d6246e"
+  },
+  "fonts": {
+    "heading": "space-grotesk",
+    "body": "space-grotesk"
+  },
+  "headingWeight": 700,
+  "typeRatio": 1.35,
+  "radius": 0,
+  "border": 3,
+  "shadow": "hard",
+  "pattern": "dots",
+  "motion": "crisp"
+}

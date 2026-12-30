@@ -1,0 +1,23 @@
+{
+  "id": "botanical",
+  "name": "Botanical",
+  "description": "Fresh greens and soft shadows. Fits gardens, organic food, spas and eco brands.",
+  "scheme": "light",
+  "colors": {
+    "background": "#eef4ea",
+    "surface": "#ffffff",
+    "text": "#1d3326",
+    "accent": "#2f7d4f"
+  },
+  "fonts": {
+    "heading": "lora",
+    "body": "nunito"
+  },
+  "headingWeight": 600,
+  "typeRatio": 1.3,
+  "radius": 3,
+  "border": 0,
+  "shadow": "soft",
+  "pattern": "none",
+  "motion": "standard"
+}
