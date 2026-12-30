@@ -5,7 +5,7 @@ import { pixel } from "@astryxdesign/core/Table";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { useBuild, useProject } from "../api/projects";
+import { useProject, useRun } from "../api/projects";
 import { MaterialPanel } from "../components/MaterialPanel";
 import { SitePanel } from "../components/SitePanel";
 
@@ -14,12 +14,12 @@ const MIN_PANEL_WIDTH = 280;
 export function WorkspacePage() {
   const { projectId } = useParams({ from: "/projects/$projectId" });
   const isNarrow = useMediaQuery("(max-width: 900px)");
-  const build = useBuild(projectId);
-  const isBuilt = !build || build.result?.isSaved === true;
-  const project = useProject(projectId, isBuilt);
+  const draw = useRun("draw", projectId);
+  const build = useRun("build", projectId);
+  const project = useProject(projectId, !draw || draw.result?.isSaved === true);
 
-  const material = <MaterialPanel projectId={projectId} build={build} project={project.data} />;
-  const site = <SitePanel build={build} project={project.data} loadError={project.error} />;
+  const material = <MaterialPanel projectId={projectId} isDrawing={draw?.status === "pending"} isLocked={build?.status === "pending"} project={project.data} />;
+  const site = <SitePanel projectId={projectId} draw={draw} build={build} project={project.data} loadError={project.error} />;
   return isNarrow ? <Tabs material={material} site={site} /> : <SplitView material={material} site={site} />;
 }
 

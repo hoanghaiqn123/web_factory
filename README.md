@@ -4,7 +4,7 @@ Mô tả trang web bạn muốn, AI ghép các khối code có sẵn thành mộ
 
 **Mục tiêu:** giảm tối đa chi phí token khi làm một ứng dụng mới, và giữ chi phí triển khai trên Cloudflare ở mức thấp nhất.
 
-> **Trạng thái:** đã xong giai đoạn 1. Một agent tạo được trang chạy thật từ mô tả, với thư viện 16 khối, và [tốn ít output hơn khoảng 13 lần](#chi-phí-đo-được) so với để AI viết dự án React đầy đủ. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
+> **Trạng thái:** đã xong giai đoạn 1. Một agent tạo được trang chạy thật từ mô tả, với thư viện 16 khối, và [tốn ít output hơn khoảng 9 lần](#chi-phí-đo-được) so với để AI viết dự án React đầy đủ. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
 
 ## Vì sao tốn ít token hơn
 
@@ -110,11 +110,14 @@ Khi gặp khối lớn, subagent làm giống agent cha: thiết kế các khố
 
 | Cách làm | Input | Output | Chi phí | Chi phí nếu không có cache | Thời gian |
 |---|---|---|---|---|---|
-| **Một agent ghép khối (giai đoạn 1)** | 4.845 | **1.529** | **0,00115 USD** | 0,00164 USD | 6 giây |
+| **Vẽ wireframe rồi ghép khối (hiện tại)** | 4.274 | **2.197** | **0,00174 USD** | 0,00196 USD | 8 giây |
+| Một agent ghép khối ngay, không có wireframe (giai đoạn 1) | 4.845 | 1.529 | 0,00115 USD | 0,00164 USD | 6 giây |
 | AI viết dự án React + Hono đầy đủ | 199 | 20.372 | 0,01225 USD | 0,01225 USD | 53 giây |
 | AI viết code gọn nhất có thể (một Worker, không framework) | 203 | 8.422 | 0,00508 USD | 0,00508 USD | 22 giây |
 
-So với dự án React đầy đủ, ghép khối tốn ít output hơn khoảng 13 lần và rẻ hơn khoảng 11 lần (7 lần nếu không có cache). So với code gọn nhất, output ít hơn khoảng 5,5 lần và rẻ hơn khoảng 4 lần (3 lần nếu không có cache). Đổi lại, ghép khối đọc nhiều input hơn khoảng 24 lần, vì mỗi lượt phải gửi lại quy tắc và mô tả khối.
+So với dự án React đầy đủ, cách hiện tại tốn ít output hơn khoảng 9 lần và rẻ hơn khoảng 7 lần (6 lần nếu không có cache). So với code gọn nhất, output ít hơn khoảng 4 lần và rẻ hơn khoảng 3 lần. Đổi lại, nó đọc nhiều input hơn khoảng 21 lần, vì phải gửi quy tắc và mô tả khối.
+
+Bước wireframe làm output tăng khoảng 40% so với ghép ngay. Đổi lại, người dùng sửa bố cục mà không tốn token, và bố cục không ưng ý bị bỏ khi mới tốn khoảng một phần ba. Số đo của wireframe là khi người dùng đồng ý ngay, không sửa gì.
 
 Khi đọc các số này cần nhớ:
 
@@ -124,7 +127,7 @@ Khi đọc các số này cần nhớ:
 - Các mô tả đều nằm trong khả năng của thư viện, trừ bản đồ nhúng. Trang cần khối chưa có sẽ tốn hơn.
 - Chi phí tính theo giá ngoài giờ cao điểm. Giờ cao điểm đắt gấp đôi, tỷ lệ giữa các cách không đổi.
 
-Đo lại bằng `pnpm measure` khi `pnpm dev` đang chạy và đã nạp khối. Lệnh này gọi model thật nên có tốn tiền.
+Đo lại bằng `pnpm measure` (thêm `WAYS=blocks` để chỉ đo cách ghép khối) khi `pnpm dev` đang chạy và đã nạp khối. Lệnh này gọi model thật nên có tốn tiền.
 
 Phần nhiều agent chưa được đo. Ước tính ban đầu cho trang 10 khối là agent cha cùng 4 subagent, mỗi vùng một agent, tốn hơn một agent làm hết khoảng 1,3 lần. Mỗi khối một agent tốn hơn khoảng 2 lần. Web Factory dự kiến chia theo vùng: đắt hơn một agent, đổi lại chạy song song được và ngữ cảnh không phình ra khi trang web lớn lên. Giai đoạn 2 phải so với số đo ở bảng trên.
 
@@ -310,13 +313,15 @@ Blueprint cũng cung cấp dữ liệu cho hoạt ảnh dựng trang (`blocks`, 
 |---|---|
 | `search_blocks` | Tìm khối cho nhiều phần của trang trong một lần gọi. Trả về mô tả ngắn, cấu hình và các cổng, tối đa 20 khối |
 | `apply_blueprint` | Tạo hoặc sửa từng phần blueprint, rồi kiểm tra và lưu. Trả về `ok` hoặc danh sách lỗi |
+| `draw_wireframe` (chỉ trong app) | Kiểm tra và lưu wireframe AI đề xuất |
+| `fill_wireframe` (chỉ trong app) | Điền nội dung, thêm khối BE và nối cổng cho wireframe đã duyệt. Không đổi được bố cục |
 | `design_blocks` (giai đoạn 2) | Lưu thiết kế các khối trống, hiện wireframe và để hệ thống tạo subagent |
 | `propose_block` (giai đoạn 2) | Gửi khối mới khi thư viện chưa có khối phù hợp |
 
 - **Không có công cụ xem riêng từng khối.** Mô tả một khối chỉ khoảng 200–300 ký tự, nên trả về luôn trong kết quả tìm kiếm để bớt một lượt gọi model.
 - **Blueprint có lỗi được giữ làm bản nháp**, nên AI chỉ gửi lại phần sai. Nối sai tự bị bỏ khỏi bản nháp. Mỗi lần bị từ chối đều được ghi log để biết AI hay sai ở đâu.
 - **Lưu thành công là dừng.** Agent không gọi model thêm một lượt chỉ để nói đã xong.
-- **Agent trong ứng dụng gọi thẳng các công cụ này**, không qua mạng. Máy chủ MCP dành cho AI bên ngoài và dùng chung code.
+- **Agent trong ứng dụng gọi thẳng các công cụ của nó**, không qua mạng. Nó nhận mô tả khối ngay trong yêu cầu nên không cần `search_blocks`. Cách này dùng được khi thư viện còn dưới 60 khối mỗi loại. Máy chủ MCP dành cho AI bên ngoài, có `search_blocks` và `apply_blueprint`.
 
 ## Chạy, debug và xuất mã nguồn
 
@@ -364,11 +369,15 @@ Màn hình đầu tiên chỉ có một ô nhập "Bạn muốn làm gì?". Sau 
 | Thẻ material, khoảng 30% | Bảng màu, chữ và các khối mẫu trong phong cách đang chọn. Ô nhập nằm ở đáy thẻ để yêu cầu sửa tiếp |
 | Thẻ trang web, khoảng 70% | Wireframe, sau đó là trang thật |
 
-Đã có tất cả phần trên, trừ ô nhập để sửa tiếp và wireframe. Hiện AI ghép trang ngay sau khi nhận mô tả.
+Đã có tất cả phần trên, trừ ô nhập để sửa tiếp.
 
 Trang của app không cuộn, chỉ nội dung trong hai thẻ cuộn. Người dùng kéo được ranh giới giữa hai thẻ. Trên màn hình nhỏ, hai thẻ thành hai tab.
 
 - **Duyệt wireframe trước:** người dùng kéo thả để đổi thứ tự, thêm hoặc bớt phần của trang. Việc sửa này chạy bằng code, không gọi AI. Ghép khối chỉ bắt đầu khi người dùng bấm đồng ý, nên không tốn token cho bố cục sẽ bị bỏ.
+  - **Bước 1, vẽ:** AI chỉ thấy tên và mô tả của khối FE. Nó chọn phong cách, các trang, thứ tự các phần và viết một câu cho mỗi phần. Kết quả và mô tả ban đầu được lưu trong bảng `wireframes`.
+  - **Bước 2, sửa:** kéo thả bằng chuột, ngón tay hoặc bàn phím, sửa câu mô tả, thêm hoặc bớt phần và trang, hoàn tác. Nhiều trang dùng chung được một phần, như menu.
+  - **Bước 3, ghép:** code đặt sẵn trang, thứ tự và khối theo wireframe đã duyệt. AI chỉ điền nội dung, thêm khối BE và nối cổng, nên không thể đổi bố cục người dùng đã chốt.
+  - Sau khi có trang, người dùng vẫn mở lại được wireframe để sửa rồi ghép lại. Lần ghép lại viết lại toàn bộ nội dung và tốn token như lần đầu. Trang cũ giữ nguyên cho đến khi ghép xong.
 - **Đổi phong cách lúc nào cũng được**, vì theme tách khỏi blueprint của khối và không cần gọi AI.
 - **Xem trực tiếp:** từng khối bay vào thay thế phần wireframe của nó.
 - **Đổi chiều không gian:** lật góc nhìn để ra phía sau giao diện, thấy các khối BE và dữ liệu chạy giữa chúng. Khi bấm một nút ở mặt trước, có thể theo dõi yêu cầu đó đi qua từng khối ở mặt sau.
@@ -420,7 +429,8 @@ Bước sau, app tự tạo phong cách mới theo yêu cầu của người dù
 - [ ] **Giai đoạn 3: Thiết kế và xem trực tiếp.** Làm trước giai đoạn 2.
   - [x] Hệ thống phong cách: 12 phong cách trong DB, agent tự chọn theo chủ đề.
   - [x] Bố cục app mới: màn hình mở đầu, menu dọc, hai thẻ và trang cài đặt.
-  - [ ] Wireframe: AI đề xuất, người dùng kéo thả và duyệt, rồi mới ghép khối.
+  - [x] Wireframe: AI đề xuất, người dùng kéo thả và duyệt, rồi mới ghép khối.
+  - [ ] Ghép lại chỉ phần đã đổi, để việc đổi thứ tự sau khi có trang không tốn token.
   - [ ] Thêm kiểu bố cục cho các khối chính, để các phong cách khác nhau rõ hơn.
   - [ ] App tự tạo phong cách mới theo yêu cầu, và xuất ra seed.
   - [ ] Sửa trang bằng lời, sửa chữ trực tiếp và hoạt ảnh các khối bay vào.

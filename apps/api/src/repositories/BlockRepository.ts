@@ -1,9 +1,13 @@
 import type { CssRule } from "@web-factory/compiler";
 import type { BlockManifest } from "@web-factory/schema";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
-import type { LibraryBlock, NewLibraryBlock } from "../models/Library";
+import type { BlockKind, LibraryBlock, NewLibraryBlock } from "../models/Library";
 
 type BlockRow = { manifest: string; js: string; css_rules: string };
+
+const IS_LATEST = `NOT EXISTS (
+  SELECT 1 FROM blocks AS newer WHERE newer.name = blocks.name AND newer.version > blocks.version
+)`;
 
 export class BlockRepository implements IBlockRepository {
   constructor(private readonly db: D1Database) {}
@@ -29,6 +33,14 @@ export class BlockRepository implements IBlockRepository {
     }));
   }
 
+  async list(kind: BlockKind, limit: number): Promise<BlockManifest[]> {
+    const { results } = await this.db
+      .prepare(`SELECT manifest FROM blocks WHERE substr(id, 1, 3) = ? AND ${IS_LATEST} ORDER BY id LIMIT ?`)
+      .bind(`${kind}.`, limit)
+      .all<Pick<BlockRow, "manifest">>();
+    return results.map(toManifest);
+  }
+
   async search(words: readonly string[], limit: number): Promise<BlockManifest[]> {
     // Quotes make each word plain text, so it cannot be an FTS5 operator.
     const query = words.map((word) => `"${word.replaceAll('"', "")}"`).join(" OR ") || '""';
@@ -36,14 +48,16 @@ export class BlockRepository implements IBlockRepository {
       .prepare(
         `SELECT manifest FROM blocks
          LEFT JOIN (SELECT id, rank FROM block_search WHERE block_search MATCH ?) AS match USING (id)
-         WHERE NOT EXISTS (
-           SELECT 1 FROM blocks AS newer WHERE newer.name = blocks.name AND newer.version > blocks.version
-         )
+         WHERE ${IS_LATEST}
          ORDER BY match.rank IS NULL, match.rank, id
          LIMIT ?`,
       )
       .bind(query, limit)
       .all<Pick<BlockRow, "manifest">>();
-    return results.map((row) => JSON.parse(row.manifest) as BlockManifest);
+    return results.map(toManifest);
   }
+}
+
+function toManifest({ manifest }: Pick<BlockRow, "manifest">): BlockManifest {
+  return JSON.parse(manifest) as BlockManifest;
 }

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unstable_startWorker } from "wrangler";
-import { NEWSLETTER } from "./LibraryFixtures";
+import { NEWSLETTER, WIREFRAME } from "./LibraryFixtures";
 
 const run = promisify(execFile);
 const ROOT = join(import.meta.dirname, "..");
@@ -41,6 +41,9 @@ describe("preview on a real Worker", () => {
     const persist = join(folder, "state");
     await run("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--local", "--persist-to", persist], { cwd: ROOT, env: { ...process.env, CI: "true" } });
     await run("node", ["scripts/seed-styles.mjs", "--local", "--persist-to", persist], { cwd: ROOT });
+    // Only a model draws wireframes, so this one goes straight into the database.
+    const insert = `INSERT INTO wireframes (id, prompt, wireframe) VALUES ('shop', 'Trang đăng ký', '${JSON.stringify(WIREFRAME)}')`;
+    await run("npx", ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", persist, "--command", insert], { cwd: ROOT, env: { ...process.env, CI: "true" } });
     worker = await unstable_startWorker({
       config: join(ROOT, "wrangler.jsonc"),
       envFiles: [],
@@ -88,10 +91,22 @@ describe("preview on a real Worker", () => {
 
   it("saves another style for a site", async () => {
     const saved = await send("PUT", "/api/projects/cafe/style", { style: "swiss" });
-    expect(saved.json()).toEqual({ style: "swiss", publicColumns: [], previewPath: "/preview/cafe/" });
+    expect(saved.json()).toEqual({ style: "swiss", site: { publicColumns: [], previewPath: "/preview/cafe/" } });
     expect((await send("GET", "/api/projects/cafe")).json()).toMatchObject({ style: "swiss" });
     expect((await send("GET", "/preview/cafe/")).text).toContain('"id":"swiss"');
     expect((await send("PUT", "/api/projects/cafe/style", { style: "No!" })).status).toBe(400);
+  });
+
+  it("lists the blocks for a wireframe, and saves changes only when there is one", async () => {
+    const { blocks } = (await send("GET", "/api/blocks")).json() as { blocks: { id: string }[] };
+    expect(blocks.map(({ id }) => id)).toEqual(["fe.email-form@2", "fe.hero@1"]);
+    const changed = { ...WIREFRAME, pages: WIREFRAME.pages.map((page) => ({ ...page, sections: page.sections.toReversed() })) };
+    expect((await send("PUT", "/api/projects/shop/wireframe", { wireframe: changed })).status).toBe(200);
+    expect((await send("GET", "/api/projects/shop")).json()).toMatchObject({ prompt: "Trang đăng ký", wireframe: changed });
+    expect((await send("PUT", "/api/projects/cafe/wireframe", { wireframe: WIREFRAME })).status).toBe(404);
+    const model = { provider: "deepseek", model: "m" };
+    expect((await send("POST", "/api/projects/cafe/build", { ...model, wireframe: WIREFRAME })).status).toBe(404);
+    expect((await send("POST", "/api/projects/cafe/wireframe", { ...model, prompt: " " })).status).toBe(400);
   });
 
   it("finds blocks through MCP, best match first, without their source", async () => {

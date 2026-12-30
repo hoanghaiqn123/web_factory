@@ -6,14 +6,14 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import type { KeyboardEvent } from "react";
-import { useBuildSite } from "../api/projects";
+import { useDrawWireframe } from "../api/projects";
 import { useModel } from "../lib/use-model";
 import { useRecentProjects } from "../stores/recent-projects";
 
 export function StartPage() {
   const [draft, setDraft] = useState("");
   const { choice, isPending } = useModel();
-  const { mutate } = useBuildSite();
+  const { mutate } = useDrawWireframe();
   const { add } = useRecentProjects();
   const navigate = useNavigate();
   const prompt = draft.trim();
@@ -63,7 +63,7 @@ export function StartPage() {
         {!isPending && !choice && (
           <Banner status="warning" title="Chưa dùng được model AI nào" description="Mở Cài đặt ở menu bên trái để xem lý do." />
         )}
-        <Button type="submit" variant="primary" label="Thiết kế" isDisabled={!prompt || !choice} style={{ alignSelf: "end" }} />
+        <Button type="submit" variant="primary" label="Vẽ wireframe" isDisabled={!prompt || !choice} style={{ alignSelf: "end" }} />
       </VStack>
     </div>
   );

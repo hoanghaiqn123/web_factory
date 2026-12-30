@@ -7,20 +7,19 @@ import { VStack } from "@astryxdesign/core/VStack";
 import type { ProjectResponseDto } from "@web-factory/api/dtos";
 import { useState } from "react";
 import { useSetStyle, useStyles } from "../api/projects";
-import type { useBuild } from "../api/projects";
 import { useRecentProjects } from "../stores/recent-projects";
 import { MaterialBoard } from "./MaterialBoard";
 import { StylePicker } from "./StylePicker";
 
-type MaterialPanelProps = { projectId: string; build: ReturnType<typeof useBuild>; project: ProjectResponseDto | undefined };
+type MaterialPanelProps = { projectId: string; project: ProjectResponseDto | undefined; isDrawing: boolean; isLocked: boolean };
 
-export function MaterialPanel({ projectId, build, project }: MaterialPanelProps) {
+export function MaterialPanel({ projectId, project, isDrawing, isLocked }: MaterialPanelProps) {
   const [view, setView] = useState("material");
   const { data, error } = useStyles();
   const { mutate, isPending, error: saveError, variables } = useSetStyle(projectId);
   const { projects } = useRecentProjects();
-  // A build is forgotten when the page reloads.
-  const prompt = build?.input.prompt ?? projects.find(({ id }) => id === projectId)?.prompt;
+  // The server knows it once the wireframe is saved.
+  const prompt = project?.prompt ?? projects.find(({ id }) => id === projectId)?.prompt;
   const styles = data?.styles ?? [];
   // Shows a new style at once, while it is being saved.
   const styleId = isPending ? variables.style : project?.style;
@@ -38,13 +37,13 @@ export function MaterialPanel({ projectId, build, project }: MaterialPanelProps)
         {error && <Banner status="error" title="Không tải được phong cách" description={error.message} />}
         {saveError && <Banner status="error" title="Không đổi được phong cách" description={saveError.message} />}
         {view === "styles" && (
-          <StylePicker styles={styles} selectedId={styleId} isDisabled={!project || isPending} onSelect={(id) => mutate({ style: id })} />
+          <StylePicker styles={styles} selectedId={styleId} isDisabled={!project || isPending || isLocked} onSelect={(id) => mutate({ style: id })} />
         )}
         {view === "material" && style && <MaterialBoard style={style} />}
         {view === "material" && !style && project && (
           <EmptyState title="Trang chưa có phong cách" description="Mở Đổi phong cách để chọn một phong cách." />
         )}
-        {view === "material" && !project && build?.status === "pending" && <MaterialSkeleton />}
+        {view === "material" && !project && isDrawing && <MaterialSkeleton />}
       </div>
       {prompt && (
         <div style={{ padding: 12, borderTop: "1px solid var(--color-border)", maxHeight: "30%", overflowY: "auto" }}>

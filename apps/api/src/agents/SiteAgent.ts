@@ -1,74 +1,63 @@
-import type { IAiService } from "../interfaces/IAiService";
+import { describeBlock, toBlueprintDraft } from "@web-factory/schema";
+import type { Wireframe } from "@web-factory/schema";
+import type { IAgentRunner } from "../interfaces/IAgentRunner";
+import type { IBlockService } from "../interfaces/IBlockService";
+import type { IProjectService } from "../interfaces/IProjectService";
 import type { ISiteAgent } from "../interfaces/ISiteAgent";
 import type { CreateToolbox } from "../interfaces/IToolbox";
-import type { BuildSiteRequest, BuildSiteResult } from "../models/Agent";
-import type { AiMessage, AiToolResult, AiUsage } from "../models/Ai";
-import type { ToolResult } from "../models/Tool";
+import type { AgentResult, BuildSiteRequest } from "../models/Agent";
 
 const MAX_TURNS = 8;
-const MAX_OUTPUT_TOKENS = 16_000;
 
-/** The same for every request, so vendors can cache it. */
-const SYSTEM_PROMPT = `You build websites by assembling blocks from a library. You never write code.
-
-1. Call search_blocks once with a query for every part the site needs, including backend parts such as saving data.
-2. Call apply_blueprint with the whole site. If it returns errors, call it again with only the parts that change. When it saves, you are done.
+const RULES = `You finish websites that are made of blocks. You never write code.
+The user approved a wireframe. Its pages, order and blocks are already set, so you only fill them in: call fill_wireframe with the props of every section, the be. blocks the site needs, and the connections. If it returns errors, call it again with only the parts that change. When it saves, you are done.
 
 Rules:
-- Use only the blocks, props and ports that search_blocks returned.
-- Pick the style that suits the subject and the mood of the request.
-- Put fe. blocks on pages. Never put be. blocks on a page: reach them through connections.
-- Connect every in and out port of every block you use, also the ones for failures. One port may have several connections: a saved row can go back to the form and also refresh a list.
-- Write the site and the note in the language the request is written in, whatever place it is about and whatever language the defaults are in. Leave out props whose default already fits.
-- Name only the services, products and people that the request names, even if the list is short. Never invent facts such as an address, opening hours, prices or a phone number. Name in note the ones the user should give you.
-- Never write placeholders such as "Add your address here". Leave that part out and ask for it in note.
+- The wireframe wins when it differs from the request. Follow its summaries. When one is empty, write what fits the site.
+- Keep texts short: one sentence for each text, and only as many list items as there are facts.
+- Use only the blocks, props and ports listed below. Add no fe. blocks.
+- Name be. blocks with letters and hyphens, such as "save-email".
+- Connect every in and out port of every block, also the ones for failures. One port may have several connections: a saved row can go back to the form and also refresh a list.
+- Write the site and the note in the language of the wireframe, whatever language the defaults are in. Leave out props whose default already fits.
+- Name only the services, products and people that the request or the wireframe names, even if the list is short. Never invent facts such as an address, opening hours, prices or a phone number. Name in note the ones the user should give you.
+- Never write placeholders such as "Add your address here". Leave that part out and ask for it in note. A required prop always needs a value, so use a fact you do have, such as the city for an address.
 - Text must not promise what the site does not do. For example, a form that only saves an email does not send one.
-- If the library cannot do a part, build the rest and say so in note. Keep note to one or two short sentences.`;
+- Links lead to a page such as "/menu" or to a section such as "#prices". Use only the pages and sections of the wireframe. The menu links to every page, also to pages its summary does not name.
+- Keep note to one or two short sentences. Leave it out when there is nothing to say.`;
 
 export class SiteAgent implements ISiteAgent {
   constructor(
-    private readonly aiService: IAiService,
-    private readonly createToolbox: CreateToolbox,
+    private readonly agentRunner: IAgentRunner,
+    private readonly blockService: IBlockService,
+    private readonly projectService: IProjectService,
+    private readonly createToolbox: CreateToolbox<Wireframe>,
   ) {}
 
-  async build({ projectId, provider, model, prompt }: BuildSiteRequest): Promise<BuildSiteResult> {
-    const toolbox = this.createToolbox(projectId);
-    const tools = toolbox.describe();
-    const messages: AiMessage[] = [{ role: "user", content: prompt }];
-    let usage: AiUsage = { inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 };
-
-    for (let turns = 1; turns <= MAX_TURNS; turns++) {
-      const answer = await this.aiService.generate(provider, {
-        model,
-        system: SYSTEM_PROMPT,
-        messages,
-        tools,
-        maxOutputTokens: MAX_OUTPUT_TOKENS,
-        effort: "low",
-      });
-      usage = addUsage(usage, answer.usage);
-      // Any other stop reason can leave a call that is cut off and must not run.
-      if (answer.stopReason !== "tool_use") return { isSaved: false, message: answer.text, turns, usage };
-
-      const results: AiToolResult[] = [];
-      let saved: ToolResult["saved"];
-      for (const call of answer.toolCalls) {
-        const result = await toolbox.call(call);
-        saved = result.saved ?? saved;
-        results.push({ callId: call.id, text: result.text, isError: result.isError ?? false });
-      }
-      if (saved) return { isSaved: true, message: saved.note, turns, usage };
-      messages.push({ role: "assistant", turn: answer.turn }, { role: "tool", results });
-    }
-    return { isSaved: false, turns: MAX_TURNS, usage };
+  async build({ projectId, provider, model, prompt, wireframe }: BuildSiteRequest): Promise<AgentResult> {
+    const [backend, sections] = await Promise.all([
+      this.blockService.list("be"),
+      this.blockService.findManifests(wireframe.sections.map(({ use }) => use)),
+      this.projectService.startDraft(projectId, toBlueprintDraft(wireframe)),
+    ]);
+    return this.agentRunner.run({
+      provider,
+      model,
+      system: `${RULES}\n\nBackend blocks:\n${backend.map(describeBlock).join("\n")}`,
+      content: [
+        `Blocks of the sections:\n${[...sections.values()].map(describeBlock).join("\n")}`,
+        `Wireframe:\n${describeWireframe(wireframe)}`,
+        `Request:\n${prompt}`,
+      ].join("\n\n"),
+      toolbox: this.createToolbox(projectId, wireframe),
+      maxTurns: MAX_TURNS,
+    });
   }
 }
 
-function addUsage(a: AiUsage, b: AiUsage): AiUsage {
-  return {
-    inputTokens: a.inputTokens + b.inputTokens,
-    cacheReadTokens: a.cacheReadTokens + b.cacheReadTokens,
-    cacheWriteTokens: a.cacheWriteTokens + b.cacheWriteTokens,
-    outputTokens: a.outputTokens + b.outputTokens,
-  };
+function describeWireframe({ language, sections, pages }: Wireframe): string {
+  return [
+    `language ${language}`,
+    ...sections.map(({ id, use, summary }) => `section ${id} (${use}): ${summary}`),
+    ...pages.map(({ path, name, sections: ids }) => `page ${path} (${name}): ${ids.join(", ")}`),
+  ].join("\n");
 }

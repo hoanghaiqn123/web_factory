@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { IProjectService } from "../interfaces/IProjectService";
 import type { ITool } from "../interfaces/ITool";
 import type { ToolResult } from "../models/Tool";
+import { reportSave } from "./ReportSave";
 
 const inputSchema = blueprintPatchSchema.extend({
   note: z.string().optional().describe("One sentence for the user about what the library cannot do yet"),
@@ -24,10 +25,8 @@ export class ApplyBlueprintTool implements ITool {
   async run(input: unknown): Promise<ToolResult> {
     const { note, ...patch } = inputSchema.parse(input);
     this.note = note ?? this.note;
-    const errors = await this.projectService.patchBlueprint(this.projectId, patch);
-    if (errors.length === 0) return { text: "ok", saved: { note: this.note } };
-    // Shows which rules models break most, because each mistake costs a turn.
-    console.log(JSON.stringify({ event: "blueprint_rejected", projectId: this.projectId, errors }));
-    return { text: errors.map(({ path, message }) => `${path}: ${message}`).join("\n"), isError: true };
+    const { projectId } = this;
+    const errors = await this.projectService.patchBlueprint(projectId, patch);
+    return reportSave({ event: "blueprint_rejected", projectId, errors, note: this.note });
   }
 }

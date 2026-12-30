@@ -14,9 +14,9 @@ const mustLookLike = (example: string) => ({
   error: ({ input }: { input?: unknown }) => `"${String(input)}" must look like ${example}`,
 });
 
-const instanceIdSchema = z.string().regex(/^[a-z][a-zA-Z0-9-]*$/, mustLookLike('"signup-form"'));
+export const instanceIdSchema = z.string().regex(/^[a-z][a-zA-Z0-9-]*$/, mustLookLike('"signup-form"'));
 const PORT_REFERENCE = /^[a-z][a-zA-Z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/;
-const pagePathSchema = z
+export const pagePathSchema = z
   .string()
   .regex(/^\/$|^(\/:?[a-zA-Z0-9-]+)+$/, mustLookLike('"/", "/products" or "/products/:id"'));
 
@@ -161,7 +161,7 @@ function findUnusedPorts({ connections }: Blueprint, inUse: BlocksInUse): Schema
   ]);
 }
 
-function findDuplicates(values: readonly string[]): string[] {
+export function findDuplicates(values: readonly string[]): string[] {
   return [...new Set(values.filter((value, index) => values.indexOf(value) !== index))];
 }
 

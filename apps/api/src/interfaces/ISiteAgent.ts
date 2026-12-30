@@ -1,5 +1,6 @@
-import type { BuildSiteRequest, BuildSiteResult } from "../models/Agent";
+import type { AgentResult, BuildSiteRequest } from "../models/Agent";
 
 export interface ISiteAgent {
-  build(request: BuildSiteRequest): Promise<BuildSiteResult>;
+  /** Assembles the blocks of an approved wireframe and saves the site. */
+  build(request: BuildSiteRequest): Promise<AgentResult>;
 }

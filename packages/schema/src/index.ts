@@ -13,3 +13,5 @@ export { listPublicColumns } from "./Privacy";
 export { getContrast, mixColors } from "./Color";
 export { FONT_IDS, parseStyle, styleIdSchema, styleSchema } from "./Style";
 export type { FontId, Style } from "./Style";
+export { dropUnusedSections, parseWireframe, toBlueprintDraft, wireframeSchema } from "./Wireframe";
+export type { Wireframe } from "./Wireframe";

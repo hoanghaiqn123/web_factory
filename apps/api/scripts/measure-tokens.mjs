@@ -1,6 +1,6 @@
 // Compares the tokens of building a site from blocks with letting the same model write all the code.
 // Calls a real model, so it costs money. Needs a running API that has been seeded.
-// Usage: [API_URL=...] [RUNS=3] [OUT=folder] node scripts/measure-tokens.mjs [provider] [model]
+// Usage: [API_URL=...] [RUNS=3] [WAYS=blocks,react,minimal] [OUT=folder] node scripts/measure-tokens.mjs [provider] [model]
 import { mkdir, writeFile } from "node:fs/promises";
 
 const API = process.env.API_URL ?? "http://localhost:8787";
@@ -24,8 +24,15 @@ const SITES = {
 const RULES = `The site must look finished, work on phones, validate input on the server, save data in Cloudflare D1, and show loading, success and error states on forms. Write the site in the language of the request. Never invent facts such as an address or prices.
 Answer with every file in full, each as its path followed by a code block, and nothing else.`;
 
-const WAYS = {
-  blocks: (prompt, id) => post(`/api/projects/${id}/build`, { provider, model, prompt }),
+const ALL_WAYS = {
+  /** Both steps of the app: the wireframe, approved without changes, and then the blocks. */
+  blocks: async (prompt, id) => {
+    const drawn = await post(`/api/projects/${id}/wireframe`, { provider, model, prompt });
+    if (!drawn.isSaved) return drawn;
+    const built = await post(`/api/projects/${id}/build`, { provider, model, wireframe: drawn.project.wireframe });
+    const usage = Object.fromEntries(Object.keys(built.usage).map((key) => [key, drawn.usage[key] + built.usage[key]]));
+    return { ...built, usage, steps: { drawn: drawn.usage, built: built.usage }, turns: [drawn.turns, built.turns] };
+  },
   /** The same stack that Web Factory exports: what a typical vibe-code tool writes. */
   react: (prompt) =>
     write(prompt, `You build websites with React and TypeScript, and a Hono backend on Cloudflare Workers. Include all source, CSS, config and SQL migration files needed to run it.\n${RULES}`),
@@ -33,6 +40,9 @@ const WAYS = {
   minimal: (prompt) =>
     write(prompt, `You build websites with as little code as possible: one Cloudflare Worker in plain JavaScript that serves HTML, plus wrangler.toml and schema.sql. No frameworks and no build step.\n${RULES}`),
 };
+
+/** WAYS=blocks measures only that one, because writing all the code takes most of the time and money. */
+const WAYS = Object.fromEntries(Object.entries(ALL_WAYS).filter(([way]) => !process.env.WAYS || process.env.WAYS.split(",").includes(way)));
 
 async function post(path, body) {
   const response = await fetch(API + path, { method: "POST", body: JSON.stringify(body) });

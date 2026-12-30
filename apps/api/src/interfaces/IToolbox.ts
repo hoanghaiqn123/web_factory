@@ -11,4 +11,5 @@ export interface IToolbox {
   call(call: Pick<AiToolCall, "name" | "input">): Promise<ToolResult>;
 }
 
-export type CreateToolbox = (projectId: string) => IToolbox;
+/** Some tools also need to know what they work on, such as an approved wireframe. */
+export type CreateToolbox<Subject = void> = (projectId: string, subject: Subject) => IToolbox;
