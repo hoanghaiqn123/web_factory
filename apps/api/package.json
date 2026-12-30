@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "CI=true wrangler d1 migrations apply DB --local && wrangler dev --var ENVIRONMENT:development",
     "seed": "node scripts/seed.mjs",
+    "measure": "node scripts/measure-tokens.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

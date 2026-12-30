@@ -6,6 +6,7 @@
     "build:runtime": "pnpm --filter @web-factory/runtime build",
     "dev": "pnpm build:runtime && pnpm --parallel --filter \"./apps/*\" dev",
     "seed": "pnpm --filter @web-factory/api seed",
+    "measure": "pnpm --filter @web-factory/api measure",
     "typecheck": "pnpm build:runtime && pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm build:runtime && pnpm -r test"

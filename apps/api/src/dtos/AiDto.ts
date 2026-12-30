@@ -14,6 +14,7 @@ export const generateRequestSchema = z.object({
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1) }))
     .min(1),
   maxOutputTokens: z.number().int().positive().max(MAX_OUTPUT_TOKENS).default(DEFAULT_MAX_OUTPUT_TOKENS),
+  effort: z.literal("low").optional(),
 });
 
 export type GenerateRequestDto = z.input<typeof generateRequestSchema>;

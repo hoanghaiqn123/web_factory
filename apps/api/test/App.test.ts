@@ -32,7 +32,12 @@ describe("AI API", () => {
     expect((await post("{}", env)).status).toBe(403);
   });
 
-  it.each(["not json", "{}", '{"provider":"other","model":"m","messages":[{"role":"user","content":"Hi"}]}'])(
+  it.each([
+    "not json",
+    "{}",
+    '{"provider":"other","model":"m","messages":[{"role":"user","content":"Hi"}]}',
+    '{"provider":"claude","model":"m","effort":"huge","messages":[{"role":"user","content":"Hi"}]}',
+  ])(
     "rejects invalid input: %s",
     async (body) => {
       const response = await post(body);

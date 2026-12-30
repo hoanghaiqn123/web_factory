@@ -4,7 +4,7 @@ Mô tả trang web bạn muốn, AI ghép các khối code có sẵn thành mộ
 
 **Mục tiêu:** giảm tối đa chi phí token khi làm một ứng dụng mới, và giữ chi phí triển khai trên Cloudflare ở mức thấp nhất.
 
-> **Trạng thái:** đang ở giai đoạn 1. Một agent đã tạo được trang chạy thật từ mô tả, với thư viện 16 khối. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
+> **Trạng thái:** đã xong giai đoạn 1. Một agent tạo được trang chạy thật từ mô tả, với thư viện 16 khối, và [tốn ít output hơn khoảng 13 lần](#chi-phí-đo-được) so với để AI viết dự án React đầy đủ. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
 
 ## Vì sao tốn ít token hơn
 
@@ -104,18 +104,29 @@ Khi gặp khối lớn, subagent làm giống agent cha: thiết kế các khố
 - **Không viết trùng.** Nếu hai subagent cần cùng một khối mới, chỉ một agent viết, agent kia chờ và dùng lại.
 - **Chọn model theo việc.** Agent kiến trúc và agent cha dùng model mạnh, vì lỗi thiết kế lan xuống mọi khối. Subagent dùng model rẻ hơn.
 
-### Ước tính chi phí
+### Chi phí đo được
 
-Với trang 10 khối, chi phí quy về giá của 1 token input:
+Đo ngày 30/12/2026 với `deepseek-flash`, mức suy luận `low`. Bốn mô tả trang (lớp yoga, tiệm nail, đám cưới, tiệm bánh), mỗi mô tả chạy ba lần cho mỗi cách. Số trong bảng là trung bình cho một trang:
 
-| Cách làm | Tổng quy đổi |
-|---|---|
-| Một agent tự viết toàn bộ code | ~103.000 |
-| Agent cha + 10 subagent, mỗi khối một agent | ~41.000 |
-| **Agent cha + 4 subagent, mỗi vùng một agent** | **~27.000** |
-| Một agent tự lắp tất cả qua MCP | ~21.000 |
+| Cách làm | Input | Output | Chi phí | Chi phí nếu không có cache | Thời gian |
+|---|---|---|---|---|---|
+| **Một agent ghép khối (giai đoạn 1)** | 4.845 | **1.529** | **0,00115 USD** | 0,00164 USD | 6 giây |
+| AI viết dự án React + Hono đầy đủ | 199 | 20.372 | 0,01225 USD | 0,01225 USD | 53 giây |
+| AI viết code gọn nhất có thể (một Worker, không framework) | 203 | 8.422 | 0,00508 USD | 0,00508 USD | 22 giây |
 
-Đây là số minh họa, chưa phải kết quả đo. Giả định: output đắt gấp 5 lần input, mỗi khối dài 2.000 token code, thư viện có đủ khối, chưa tính prompt caching và agent kiến trúc. Web Factory chọn cách chia theo vùng: đắt hơn một agent làm hết, đổi lại chạy song song được và ngữ cảnh không phình ra khi trang web lớn lên.
+So với dự án React đầy đủ, ghép khối tốn ít output hơn khoảng 13 lần và rẻ hơn khoảng 11 lần (7 lần nếu không có cache). So với code gọn nhất, output ít hơn khoảng 5,5 lần và rẻ hơn khoảng 4 lần (3 lần nếu không có cache). Đổi lại, ghép khối đọc nhiều input hơn khoảng 24 lần, vì mỗi lượt phải gửi lại quy tắc và mô tả khối.
+
+Khi đọc các số này cần nhớ:
+
+- Output gồm cả phần model suy luận. Ở hai cách tự viết code, phần này chiếm một tỷ lệ lớn, nên khoảng cách có thể khác với model khác hoặc khi tắt suy luận.
+- Hai cách tự viết code chỉ được gọi một lần. Code không có lỗi cú pháp nhưng chưa được chạy thử, và token để sửa lỗi nếu có chưa được tính.
+- Chi phí viết các khối trong thư viện chưa được tính. Nó chỉ phát sinh một lần cho mỗi khối.
+- Các mô tả đều nằm trong khả năng của thư viện, trừ bản đồ nhúng. Trang cần khối chưa có sẽ tốn hơn.
+- Chi phí tính theo giá ngoài giờ cao điểm. Giờ cao điểm đắt gấp đôi, tỷ lệ giữa các cách không đổi.
+
+Đo lại bằng `pnpm measure` khi `pnpm dev` đang chạy và đã nạp khối. Lệnh này gọi model thật nên có tốn tiền.
+
+Phần nhiều agent chưa được đo. Ước tính ban đầu cho trang 10 khối là agent cha cùng 4 subagent, mỗi vùng một agent, tốn hơn một agent làm hết khoảng 1,3 lần. Mỗi khối một agent tốn hơn khoảng 2 lần. Web Factory dự kiến chia theo vùng: đắt hơn một agent, đổi lại chạy song song được và ngữ cảnh không phình ra khi trang web lớn lên. Giai đoạn 2 phải so với số đo ở bảng trên.
 
 ## Công nghệ
 
@@ -376,7 +387,7 @@ Hai nguyên tắc giữ cho việc cập nhật an toàn:
 
 ## Lộ trình
 
-- [ ] **Giai đoạn 1: Chứng minh ý tưởng.** Định dạng khối và blueprint, khoảng 10–15 khối FE và BE, máy chủ MCP, runtime dựng trang, BE chạy trong Dynamic Workers. Kiểm chứng việc biên dịch khối trên Workers. Dùng một agent duy nhất và đo token để có số liệu gốc.
+- [x] **Giai đoạn 1: Chứng minh ý tưởng.** Định dạng khối và blueprint, khoảng 10–15 khối FE và BE, máy chủ MCP, runtime dựng trang, BE chạy trong Dynamic Workers. Kiểm chứng việc biên dịch khối trên Workers. Dùng một agent duy nhất và đo token để có số liệu gốc.
 - [ ] **Giai đoạn 2: Nhiều agent.** Agent kiến trúc, agent cha, subagent, theme và hợp đồng API. Khối mới cần người duyệt. So sánh token và thời gian với giai đoạn 1.
 - [ ] **Giai đoạn 3: Xem trực tiếp.** Khung chat, wireframe, hoạt ảnh các khối bay vào, sửa trang bằng lời.
 - [ ] **Giai đoạn 4: Góc nhìn backend.** Lật không gian, hiển thị luồng dữ liệu đang chạy, debug từng kết nối.
