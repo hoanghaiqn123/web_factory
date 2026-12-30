@@ -17,6 +17,7 @@ const NAV: BlockManifest = {
 function errorsOf(...links: string[]): string[] {
   const result = parseBlueprint(
     {
+      language: "en",
       blocks: [{ id: "nav", use: NAV.id, props: { links: links.map((href) => ({ href })) } }, { id: "price", use: NAV.id }],
       pages: [{ path: "/", blocks: ["nav", "price"] }, { path: "/items/:id", blocks: ["nav"] }],
     },

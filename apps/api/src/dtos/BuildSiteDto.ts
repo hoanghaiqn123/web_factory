@@ -11,4 +11,8 @@ export const buildSiteSchema = z.object({
 });
 
 export type BuildSiteRequestDto = z.input<typeof buildSiteSchema>;
-export type BuildSiteResponseDto = BuildSiteResult & { previewPath: string };
+export type BuildSiteResponseDto = BuildSiteResult & {
+  previewPath: string;
+  /** Columns of saved data that every visitor can see. */
+  publicColumns: string[];
+};

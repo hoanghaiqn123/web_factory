@@ -23,7 +23,8 @@ export class ProjectController implements IProjectController {
   async build(context: Context): Promise<Response> {
     const projectId = this.readProjectId(context);
     const result = await this.siteAgent.build({ projectId, ...(await parseBody(context.req, buildSiteSchema)) });
-    const body: BuildSiteResponseDto = { ...result, previewPath: toPreviewPath(projectId) };
+    const publicColumns = result.isSaved ? await this.projectService.listPublicColumns(projectId) : [];
+    const body: BuildSiteResponseDto = { ...result, publicColumns, previewPath: toPreviewPath(projectId) };
     return context.json(body);
   }
 

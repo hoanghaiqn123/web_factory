@@ -1,0 +1,23 @@
+{
+  "id": "fe.email-form@2",
+  "description": "Form with one email field and a submit button. Use for newsletters and waiting lists.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "label": { "type": "string", "default": "Email" },
+      "button": { "type": "string", "default": "Send" },
+      "success": { "type": "string", "default": "Thank you!" },
+      "failure": { "type": "string", "default": "Something went wrong. Please try again." }
+    }
+  },
+  "ports": {
+    "in": {
+      "status": { "type": "object", "properties": { "ok": { "type": "boolean" } }, "required": ["ok"] }
+    },
+    "out": {
+      "submit": { "type": "object", "properties": { "email": { "type": "string" } }, "required": ["email"] }
+    }
+  },
+  "permissions": [],
+  "privacy": { "personal": ["email"] }
+}

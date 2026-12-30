@@ -14,6 +14,7 @@ const COMPONENTS: Record<string, (props: ButtonProps) => React.ReactNode> = {
 };
 const block = (id: string, name: string, props = {}, outPorts: string[] = []) => ({ id, use: name, props, outPorts });
 const DATA: PreviewData = {
+  language: "en",
   blocks: [block("send", "button", { label: "Send" }, ["click"]), block("near", "text"), block("far", "text")],
   links: [{ from: "send.click", to: "near.text" }],
   serverPorts: ["send.click"],

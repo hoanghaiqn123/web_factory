@@ -7,7 +7,7 @@ export class PageRenderer implements IPageRenderer {
   render(data: PreviewData, { origin, stylesUrl, urls }: PageOptions): Response {
     const nonce = crypto.randomUUID();
     const html = `<!doctype html>
-<html lang="vi">
+<html lang="${data.language}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -37,7 +37,8 @@ export class PageRenderer implements IPageRenderer {
 /** Block code is not trusted: it gets an origin of its own and can only talk to the backend of its project. */
 function createPolicy(origin: string, flowUrl: string, nonce: string): string {
   return [
-    "sandbox allow-scripts allow-forms",
+    // Links to other sites open in a new tab, outside the sandbox.
+    "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox",
     "default-src 'none'",
     `script-src ${origin} 'nonce-${nonce}'`,
     // Astryx themes and StyleX write inline styles.

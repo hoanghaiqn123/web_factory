@@ -24,7 +24,7 @@ describe("getPage", () => {
     const page = await service.getPage("shop", "/");
     expect(page.blocks.map(({ id, use, outPorts }) => ({ id, use, outPorts }))).toEqual([
       { id: "hero", use: "fe.hero@1", outPorts: [] },
-      { id: "form", use: "fe.email-form@1", outPorts: ["submit"] },
+      { id: "form", use: "fe.email-form@2", outPorts: ["submit"] },
     ]);
     expect(page.blocks[0]?.props).toMatchObject({ align: "center" });
     expect(page).toMatchObject({ links: [], serverPorts: ["form.submit"] });
@@ -79,7 +79,7 @@ describe("backend code", () => {
 it("escapes text that could end the script element", async () => {
   const page = await service.getPage("shop", "/");
   const data = { ...page, blocks: [{ id: "a", use: "fe.hero@1", outPorts: [], props: { title: "</script><script>alert(1)" } }] };
-  const options = { origin: "http://localhost", stylesUrl: "/s.css", urls: { flows: "/preview/shop/_/flows", blocks: "/b", pages: "/preview/shop" } };
+  const options = { origin: "http://localhost", stylesUrl: "/s.css", urls: { flows: "/preview/shop/_/flows", blocks: "/b", locales: "/l", pages: "/preview/shop" } };
   const response = new PageRenderer({ imports: {} }).render(data, options);
   expect(await response.text()).not.toContain("<script>alert");
   expect(response.headers.get("content-security-policy")).toContain("connect-src http://localhost/preview/shop/_/flows;");

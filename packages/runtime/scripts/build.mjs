@@ -1,7 +1,7 @@
 // Builds what the preview needs once, so that adding a block never needs a build:
 // - dist/assets: shared libraries, the page script and the Astryx styles, served as static files
 // - dist/BackendCode.js: the backend runtime as a string, loaded into each project's Dynamic Worker
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -16,6 +16,14 @@ const astryxModules = Object.entries(astryx.exports)
   .filter(([key, value]) => key !== "." && !/internal|\*/.test(key) && String(value.default).endsWith(".js"))
   .map(([key]) => `@astryxdesign/core${key.slice(1)}`);
 const modules = [...COMMON_JS, "@stylexjs/stylex", "@astryxdesign/theme-neutral/built", ...astryxModules];
+
+// One file per language, such as locales/vi.js. A site only loads its own.
+const LOCALES = "node_modules/@astryxdesign/core/dist/i18n/generated-locales";
+const MAIN_REGIONS = { zh: "zh-CN", pt: "pt-BR" };
+const localeNames = (await readdir(LOCALES)).flatMap((file) => /^(.+)\.generated\.js$/.exec(file)?.[1] ?? []);
+const locales = Object.fromEntries(
+  localeNames.map((name) => [name.slice(0, 2), name]).filter(([language, name]) => (MAIN_REGIONS[language] ?? name) === name),
+);
 const toFileName = (name) => name.replace(/^@/, "").replaceAll("/", "_");
 
 /** React is CommonJS, so its names have to be exported one by one. */
@@ -44,6 +52,11 @@ const [backend] = await Promise.all([
     outdir: `${ASSETS}/shared`,
     splitting: true,
     plugins: [sharedModules],
+  }),
+  build({
+    ...browser,
+    entryPoints: Object.fromEntries(Object.entries(locales).map(([language, name]) => [language, `${LOCALES}/${name}.generated.js`])),
+    outdir: `${ASSETS}/locales`,
   }),
   build({ ...browser, entryPoints: ["src/frontend/main.tsx"], outfile: `${ASSETS}/preview.js`, jsx: "automatic", external: modules }),
   build({

@@ -9,3 +9,4 @@ export { applyPatch, dropWrongConnections, blueprintPatchSchema } from "./Bluepr
 export type { BlueprintDraft, BlueprintPatch } from "./BlueprintPatch";
 export { describeBlock } from "./DescribeBlock";
 export { matchesPath } from "./PagePath";
+export { listPublicColumns } from "./Privacy";

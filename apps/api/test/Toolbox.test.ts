@@ -34,7 +34,7 @@ describe("Toolbox", () => {
 
   it("explains each mistake with its place", async () => {
     const toolbox = createToolbox();
-    const input = { blocks: [{ id: "hero", use: "fe.none@1" }], pages: [{ path: "/", blocks: ["hero"] }] };
+    const input = { language: "en", blocks: [{ id: "hero", use: "fe.none@1" }], pages: [{ path: "/", blocks: ["hero"] }] };
     expect(await toolbox.call({ name: "apply_blueprint", input })).toMatchObject({
       isError: true,
       text: expect.stringContaining("blocks.hero.use: ") as string,

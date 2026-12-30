@@ -14,6 +14,7 @@ paths:
 - Giữ `props` ít và có giá trị mặc định. Agent chỉ phải ghi những gì khác mặc định.
 - `props` chứa liên kết hoặc địa chỉ ảnh phải có `format` là `link` hoặc `image`, để blueprint được kiểm tra.
 - Phần nội dung của khối FE rộng tối đa 960, `padding={6}` và căn giữa trang, để các khối thẳng lề với nhau.
+- Khối thu thập hoặc hiển thị dữ liệu của khách phải khai báo `privacy` trong manifest: `personal` hoặc `fieldsProp` cho khối thu thập, `publicProp` cho khối hiển thị công khai.
 - Phiên bản đã phát hành thì không sửa. Mọi thay đổi, kể cả sửa lỗi, tạo phiên bản mới.
 - Khối không import từ `apps/*` hoặc `packages/runtime`, vì khối phải chạy được trong mã nguồn xuất ra.
 - Khối không import khối khác. Các khối nối với nhau qua cổng trong blueprint.

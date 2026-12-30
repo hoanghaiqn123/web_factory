@@ -4,7 +4,7 @@ Mô tả trang web bạn muốn, AI ghép các khối code có sẵn thành mộ
 
 **Mục tiêu:** giảm tối đa chi phí token khi làm một ứng dụng mới, và giữ chi phí triển khai trên Cloudflare ở mức thấp nhất.
 
-> **Trạng thái:** đang ở giai đoạn 1. Một agent đã tạo được trang chạy thật từ mô tả, với thư viện 15 khối. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
+> **Trạng thái:** đang ở giai đoạn 1. Một agent đã tạo được trang chạy thật từ mô tả, với thư viện 16 khối. Phần nhiều agent bên dưới là bản đề xuất và có thể thay đổi.
 
 ## Vì sao tốn ít token hơn
 
@@ -228,11 +228,11 @@ Khối là một đơn vị code dùng lại được, thuộc FE (hero, form, b
 - **Cổng vào và cổng ra** có kiểu dữ liệu, quyết định khối này nối được với khối nào.
 - **Mã nguồn TypeScript** và bản đã biên dịch. Runtime và phần xuất mã nguồn dùng, AI không cần đọc.
 
-Kiểu của `props` và cổng viết bằng một phần nhỏ của JSON Schema: `string`, `number`, `integer`, `boolean`, `array` và `object`. Chuỗi có thể kèm `format`: `identifier` cho tên bảng và cột, `link` cho liên kết, `image` cho địa chỉ ảnh. Hai cổng nối được với nhau khi mọi dữ liệu bên gửi có thể phát ra đều hợp lệ với bên nhận. Ví dụ, khối `fe.email-form@1`:
+Kiểu của `props` và cổng viết bằng một phần nhỏ của JSON Schema: `string`, `number`, `integer`, `boolean`, `array` và `object`. Chuỗi có thể kèm `format`: `identifier` cho tên bảng và cột, `link` cho liên kết, `image` cho địa chỉ ảnh. Hai cổng nối được với nhau khi mọi dữ liệu bên gửi có thể phát ra đều hợp lệ với bên nhận. Ví dụ, khối `fe.email-form@2`:
 
 ```json
 {
-  "id": "fe.email-form@1",
+  "id": "fe.email-form@2",
   "description": "Form with one email field.",
   "props": {
     "type": "object",
@@ -246,7 +246,8 @@ Kiểu của `props` và cổng viết bằng một phần nhỏ của JSON Sche
       "submit": { "type": "object", "properties": { "email": { "type": "string" } }, "required": ["email"] }
     }
   },
-  "permissions": []
+  "permissions": [],
+  "privacy": { "personal": ["email"] }
 }
 ```
 
@@ -263,9 +264,10 @@ Blueprint mô tả toàn bộ trang web. Mỗi subagent viết phần của mìn
 
 ```json
 {
+  "language": "vi",
   "blocks": [
     { "id": "hero", "use": "fe.hero@1", "props": { "title": "Cà phê Sớm Mai" } },
-    { "id": "form", "use": "fe.email-form@1", "props": { "button": "Đăng ký" } },
+    { "id": "form", "use": "fe.email-form@2", "props": { "button": "Đăng ký" } },
     { "id": "save", "use": "be.db-insert@1", "props": { "table": "subscribers", "columns": ["email"] } }
   ],
   "pages": [
@@ -282,7 +284,10 @@ Khi lưu, code kiểm tra toàn bộ blueprint, không cần gọi AI:
 
 - Khối, `props` và kiểu dữ liệu của các nối phải đúng.
 - Mọi cổng đều phải được nối. Nếu không, trang có thể hỏng mà không ai biết, như form không báo đã gửi hay chưa.
+- Danh sách công khai không được chứa email hoặc số điện thoại mà form thu thập. Khối khai báo việc này trong `privacy`.
 - Liên kết như `/menu` hoặc `#pricing` phải trỏ đến trang hoặc khối có thật.
+
+`language` là ngôn ngữ của trang, dùng cho các chữ có sẵn trong component như "Bắt buộc". Code không biết khách gõ gì vào ô tự do, nên sau khi tạo trang, giao diện liệt kê những cột ai cũng xem được.
 
 Blueprint cũng cung cấp dữ liệu cho hoạt ảnh dựng trang (`blocks`, `pages`) và cho góc nhìn backend (`connections`), nên hai phần này không cần gọi thêm AI.
 

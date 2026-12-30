@@ -2,6 +2,8 @@ import type { Connection } from "./Flow";
 
 /** What the browser needs to show one page. Contains nothing about backend blocks. */
 export type PreviewData = {
+  /** Two letters, such as "vi". */
+  language: string;
   blocks: {
     id: string;
     /** Block id, such as "fe.hero@1". */
@@ -18,6 +20,8 @@ export type PreviewData = {
 export type PreviewUrls = {
   flows: string;
   blocks: string;
+  /** Folder with the Astryx texts of each language. */
+  locales: string;
   /** Goes before a page path such as "/menu". */
   pages: string;
 };

@@ -3,6 +3,7 @@ import { applyPatch, describeBlock } from "../src";
 import { DB_INSERT, EMAIL_FORM } from "./Fixtures";
 
 const CURRENT = {
+  language: "vi",
   blocks: [
     { id: "hero", use: "fe.hero@1", props: { title: "Hi", subtitle: "There" } },
     { id: "form", use: "fe.email-form@1", props: {} },
@@ -28,6 +29,7 @@ describe("applyPatch", () => {
 
   it("removes a block together with its place on the page and its connections", () => {
     expect(applyPatch(CURRENT, { remove: ["form"] })).toEqual({
+      language: "vi",
       blocks: [CURRENT.blocks[0], CURRENT.blocks[2]],
       pages: [{ path: "/", blocks: ["hero"] }],
       connections: [],

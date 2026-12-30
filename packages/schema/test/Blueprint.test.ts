@@ -4,6 +4,7 @@ import { MANIFESTS } from "./Fixtures";
 
 // The example in README.md.
 const README_EXAMPLE = {
+  language: "vi",
   blocks: [
     { id: "hero", use: "fe.hero@1", props: { title: "Cà phê Sớm Mai" } },
     { id: "form", use: "fe.email-form@1", props: { button: "Đăng ký" } },
@@ -27,7 +28,7 @@ describe("parseBlueprint", () => {
   });
 
   it("accepts a blueprint without connections", () => {
-    expect(parseBlueprint({ blocks: [], pages: [] }, MANIFESTS)).toEqual({ ok: true, value: { blocks: [], pages: [], connections: [] } });
+    expect(parseBlueprint({ language: "en", blocks: [], pages: [] }, MANIFESTS)).toEqual({ ok: true, value: { language: "en", blocks: [], pages: [], connections: [] } });
   });
 
   it("rejects a wrong structure", () => {

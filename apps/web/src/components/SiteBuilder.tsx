@@ -44,6 +44,13 @@ function SiteResult({ site }: { site: BuildSiteResponseDto }) {
       {site.isSaved && (
         <>
           {site.message && <Banner status="info" title="Ghi chú của AI" description={site.message} />}
+          {site.publicColumns.length > 0 && (
+            <Banner
+              status="warning"
+              title="Trang có danh sách công khai"
+              description={`Ai mở trang cũng xem được dữ liệu ở các cột: ${site.publicColumns.join(", ")}.`}
+            />
+          )}
           <Link href={url} target="_blank">
             Mở trang trong tab mới
           </Link>

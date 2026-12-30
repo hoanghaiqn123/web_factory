@@ -1,0 +1,15 @@
+{
+  "id": "fe.location@1",
+  "description": "Address with a button that opens it in Google Maps. Use when the site needs a map or directions.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "address": { "type": "string" },
+      "button": { "type": "string", "default": "Open map" }
+    },
+    "required": ["address"]
+  },
+  "ports": { "in": {}, "out": {} },
+  "permissions": []
+}

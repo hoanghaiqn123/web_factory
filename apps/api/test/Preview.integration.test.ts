@@ -11,7 +11,7 @@ const run = promisify(execFile);
 const ROOT = join(import.meta.dirname, "..");
 const BLOCKS = join(ROOT, "../../packages/blocks");
 const TITLE = String(NEWSLETTER.blocks[0]?.props.title);
-const SOURCES = ["fe/hero/v1/Hero.tsx", "fe/email-form/v1/EmailForm.tsx", "be/db-insert/v1/DbInsert.ts"];
+const SOURCES = ["fe/hero/v1/Hero.tsx", "fe/email-form/v2/EmailForm.tsx", "be/db-insert/v1/DbInsert.ts"];
 
 /** Runs the real Worker with D1, a Durable Object and a Dynamic Worker, on an empty local database. */
 describe("preview on a real Worker", () => {
@@ -70,7 +70,7 @@ describe("preview on a real Worker", () => {
   it("serves the page, its styles and its blocks", async () => {
     const page = await send("GET", "/preview/shop/");
     expect(page.text).toContain(TITLE);
-    expect(page.headers.get("content-security-policy")).toContain("sandbox allow-scripts allow-forms;");
+    expect(page.headers.get("content-security-policy")).toContain("sandbox allow-scripts allow-forms allow-popups");
     expect((await send("GET", "/preview/shop/_/styles.css")).text).toContain("@layer reset, astryx-base, astryx-theme, block.priority1");
     expect((await send("GET", "/preview/_/blocks/fe.hero@1.js")).headers.get("access-control-allow-origin")).toBe("*");
     expect((await send("GET", "/preview/shop/missing")).status).toBe(404);
@@ -89,7 +89,7 @@ describe("preview on a real Worker", () => {
 
   it("builds a site through MCP and keeps the draft between calls", async () => {
     const { blocks, pages, connections } = NEWSLETTER;
-    const wrong = await callTool("bot", "apply_blueprint", { blocks: blocks.slice(1), pages, connections });
+    const wrong = await callTool("bot", "apply_blueprint", { language: "vi", blocks: blocks.slice(1), pages, connections });
     expect(wrong.isError).toBe(true);
     expect((await send("GET", "/preview/bot/")).status).toBe(404);
     expect(await callTool("bot", "apply_blueprint", { blocks: blocks.slice(0, 1) })).toEqual({ text: "ok", isError: false });
@@ -127,7 +127,8 @@ describe("preview on a real Worker", () => {
     };
     expect((await send("POST", "/api/blocks", { manifest, source })).status).toBe(201);
     const blueprint = {
-      blocks: [{ id: "form", use: "fe.email-form@1" }, { id: "probe", use: "be.probe@1" }],
+      language: "en",
+      blocks: [{ id: "form", use: "fe.email-form@2" }, { id: "probe", use: "be.probe@1" }],
       pages: [{ path: "/", blocks: ["form"] }],
       connections: [{ from: "form.submit", to: "probe.input" }, { from: "probe.result", to: "form.status" }],
     };

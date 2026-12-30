@@ -23,6 +23,7 @@ export class PreviewService implements IPreviewService {
 
     const connections = project.blueprint.connections.filter(({ from }) => isFrontend(project, from));
     return {
+      language: project.blueprint.language,
       blocks: page.blocks.map((id) => toPreviewBlock(project, id)),
       links: connections.filter(({ to }) => isFrontend(project, to)),
       serverPorts: [...new Set(connections.filter(({ to }) => !isFrontend(project, to)).map(({ from }) => from))],

@@ -12,12 +12,12 @@ describe("ProjectService", () => {
     await service.saveBlueprint("shop", NEWSLETTER);
     const project = await service.load("shop");
     expect(project.blueprint).toEqual(NEWSLETTER);
-    expect([...project.library.keys()]).toEqual(["fe.hero@1", "fe.email-form@1", "be.db-insert@1"]);
+    expect([...project.library.keys()]).toEqual(["fe.hero@1", "fe.email-form@2", "be.db-insert@1"]);
   });
 
   it("does not save an invalid blueprint", async () => {
     const blocks = [{ id: "hero", use: "fe.other@1" }];
-    await expect(service.saveBlueprint("bad", { blocks, pages: [] })).rejects.toMatchObject({
+    await expect(service.saveBlueprint("bad", { language: "en", blocks, pages: [] })).rejects.toMatchObject({
       code: "invalid_blueprint",
       details: [{ path: "blocks.hero.use" }],
     });
@@ -26,17 +26,17 @@ describe("ProjectService", () => {
   });
 
   it("drops wrong connections from the draft, so that they need no removal", async () => {
-    const { blocks, pages, connections } = NEWSLETTER;
-    const errors = await service.patchBlueprint("wrong", { blocks, pages, connections: [{ from: "form", to: "save.input" }] });
+    const { language, blocks, pages, connections } = NEWSLETTER;
+    const errors = await service.patchBlueprint("wrong", { language, blocks, pages, connections: [{ from: "form", to: "save.input" }] });
     expect(errors).toEqual([{ path: "connections.form -> save.input", message: '"form" must look like "form.submit"' }]);
     expect(await service.patchBlueprint("wrong", { connections })).toEqual([]);
   });
 
   it("keeps a wrong change as a draft, so that the next change only holds the fix", async () => {
-    const { blocks, pages, connections } = NEWSLETTER;
+    const { language, blocks, pages, connections } = NEWSLETTER;
     const [first, ...others] = blocks;
     if (!first) throw new Error("The example has no blocks.");
-    const errors = await service.patchBlueprint("draft", { blocks: [{ ...first, use: "fe.other@1" }, ...others], pages, connections });
+    const errors = await service.patchBlueprint("draft", { language, blocks: [{ ...first, use: "fe.other@1" }, ...others], pages, connections });
     expect(errors.map(({ path }) => path)).toContain(`blocks.${first.id}.use`);
     await expect(service.load("draft")).rejects.toMatchObject({ code: "project_not_found" });
 

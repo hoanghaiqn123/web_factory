@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { blockIdSchema, resolveProps } from "./Block";
 import type { BlockManifest } from "./Block";
+import { findPrivacyErrors } from "./Privacy";
 import { toSchemaErrors } from "./SchemaError";
 import type { CheckResult, SchemaError } from "./SchemaError";
 import { matchesPath } from "./PagePath";
@@ -19,6 +20,8 @@ const pagePathSchema = z
   .regex(/^\/$|^(\/:?[a-zA-Z0-9-]+)+$/, mustLookLike('"/", "/products" or "/products/:id"'));
 
 export const blueprintSchema = z.strictObject({
+  /** Language of the site. Sets the built-in texts of components, such as "Required". */
+  language: z.string().regex(/^[a-z]{2}$/, mustLookLike('"en" or "vi"')),
   blocks: z.array(
     z.strictObject({ id: instanceIdSchema, use: blockIdSchema, props: z.record(z.string(), z.unknown()).optional() }),
   ),
@@ -49,6 +52,7 @@ export function parseBlueprint(input: unknown, manifests: ManifestMap): CheckRes
     ...findBlockErrors(blueprint, inUse),
     ...findPageErrors(blueprint, inUse),
     ...findLinkErrors(blueprint, inUse),
+    ...findPrivacyErrors(blueprint, manifests),
     ...connectionErrors,
     // A wrong connection also leaves its ports unused, so reporting both would repeat the same mistake.
     ...(connectionErrors.length === 0 ? findUnusedPorts(blueprint, inUse) : []),

@@ -1,0 +1,26 @@
+{
+  "id": "be.db-list@2",
+  "description": "Reads rows from a table that a be.db-insert block fills. Every visitor can see them. Send a be.db-insert result to input to refresh.",
+  "props": {
+    "type": "object",
+    "properties": {
+      "table": { "type": "string", "format": "identifier" },
+      "columns": { "type": "array", "items": { "type": "string", "format": "identifier" }, "minItems": 1 },
+      "order": { "type": "string", "enum": ["newest", "oldest"], "default": "newest" },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 }
+    },
+    "required": ["table", "columns"]
+  },
+  "ports": {
+    "in": { "input": { "type": "object", "properties": {} } },
+    "out": {
+      "result": {
+        "type": "object",
+        "properties": { "rows": { "type": "array", "items": { "type": "object", "properties": {} } } },
+        "required": ["rows"]
+      }
+    }
+  },
+  "permissions": ["db"],
+  "privacy": { "publicProp": "columns" }
+}

@@ -14,6 +14,16 @@ export type Permission = z.infer<typeof permissionSchema>;
 
 const portsSchema = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/), valueTypeSchema);
 
+/** Lets code refuse a site that shows personal data to every visitor. Models cannot be trusted with this. */
+const privacySchema = z.strictObject({
+  /** Names of sent values that are always personal, such as "email". */
+  personal: z.array(z.string()).optional(),
+  /** Prop with the fields of a form. Those with a type in PERSONAL_FIELD_TYPES are personal. */
+  fieldsProp: z.string().optional(),
+  /** Prop with the columns that every visitor can see. */
+  publicProp: z.string().optional(),
+});
+
 /** Everything an agent may know about a block. The source code is stored next to it, never inside it. */
 export const blockManifestSchema = z.strictObject({
   id: blockIdSchema,
@@ -21,6 +31,7 @@ export const blockManifestSchema = z.strictObject({
   props: objectTypeSchema,
   ports: z.strictObject({ in: portsSchema, out: portsSchema }),
   permissions: z.array(permissionSchema),
+  privacy: privacySchema.optional(),
 });
 export type BlockManifest = z.infer<typeof blockManifestSchema>;
 
@@ -28,10 +39,13 @@ export function parseBlockManifest(input: unknown): CheckResult<BlockManifest> {
   const result = blockManifestSchema.safeParse(input);
   if (!result.success) return { ok: false, errors: toSchemaErrors(result.error) };
 
-  const { props, ports } = result.data;
+  const { props, ports, privacy } = result.data;
   const errors = [
     ...findTypeErrors(props, "props"),
     ...findNameClashes(result.data),
+    ...[privacy?.fieldsProp, privacy?.publicProp]
+      .filter((name) => name !== undefined && !Object.hasOwn(props.properties, name))
+      .map((name) => ({ path: "privacy", message: `"${name}" is not in props` })),
     ...Object.entries(ports.in).flatMap(([name, type]) => findTypeErrors(type, `ports.in.${name}`)),
     ...Object.entries(ports.out).flatMap(([name, type]) => findTypeErrors(type, `ports.out.${name}`)),
   ];

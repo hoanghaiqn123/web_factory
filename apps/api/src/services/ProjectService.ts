@@ -1,5 +1,5 @@
-import { applyPatch, dropWrongConnections, blueprintSchema, parseBlueprint } from "@web-factory/schema";
-import type { Blueprint, BlueprintPatch, CheckResult, SchemaError } from "@web-factory/schema";
+import { applyPatch, blueprintSchema, dropWrongConnections, listPublicColumns, parseBlueprint } from "@web-factory/schema";
+import type { Blueprint, BlueprintPatch, ManifestMap, CheckResult, SchemaError } from "@web-factory/schema";
 import { AppError } from "../errors/AppError";
 import type { IBlockRepository } from "../interfaces/IBlockRepository";
 import type { IProjectRepository } from "../interfaces/IProjectRepository";
@@ -30,6 +30,11 @@ export class ProjectService implements IProjectService {
     return result.errors;
   }
 
+  async listPublicColumns(id: string): Promise<string[]> {
+    const { blueprint, library } = await this.load(id);
+    return listPublicColumns(blueprint, toManifests(library));
+  }
+
   async load(id: string): Promise<Project> {
     const blueprint = await this.projectRepository.findBlueprint(id);
     if (!blueprint) throw new AppError("project_not_found", 404, `Không có dự án "${id}".`);
@@ -40,8 +45,7 @@ export class ProjectService implements IProjectService {
     // The structure has to be right before the block ids can be read. parseBlueprint reports it when it is not.
     const structure = blueprintSchema.safeParse(input);
     const library = await this.findLibrary(structure.success ? structure.data : undefined);
-    const manifests = new Map([...library].map(([blockId, { manifest }]) => [blockId, manifest]));
-    return parseBlueprint(input, manifests);
+    return parseBlueprint(input, toManifests(library));
   }
 
   private async findLibrary(blueprint: Blueprint | undefined): Promise<Map<string, LibraryBlock>> {
@@ -49,4 +53,8 @@ export class ProjectService implements IProjectService {
     const blocks = ids.length > 0 ? await this.blockRepository.findByIds(ids) : [];
     return new Map(blocks.map((block) => [block.manifest.id, block]));
   }
+}
+
+function toManifests(library: Project["library"]): ManifestMap {
+  return new Map([...library].map(([id, { manifest }]) => [id, manifest]));
 }
