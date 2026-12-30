@@ -179,9 +179,9 @@ Sau khi sửa `.env`, chạy lại `pnpm dev`.
 pnpm seed   # nạp các khối và dự án mẫu, rồi in ra địa chỉ để mở
 ```
 
-Các phong cách được `pnpm dev` tự nạp. Thêm `?style=<mã>` vào địa chỉ của trang, như `/preview/newsletter/?style=bauhaus`, để xem thử trang đó trong phong cách khác.
+Các phong cách được `pnpm dev` tự nạp, và đổi được trong thẻ material. Thêm `?style=<mã>` vào địa chỉ của trang, như `/preview/newsletter/?style=bauhaus`, để xem thử trang đó trong phong cách khác.
 
-Sau khi nạp khối, nhập mô tả ở `http://localhost:5173` rồi bấm "Tạo trang". Muốn một AI khác, như Claude Code, tự ghép trang thì nối nó vào MCP:
+Sau khi nạp khối, nhập mô tả ở `http://localhost:5173` rồi nhấn Enter. Model AI chọn ở trang Cài đặt. Muốn một AI khác, như Claude Code, tự ghép trang thì nối nó vào MCP:
 
 ```bash
 claude mcp add --transport http web-factory http://localhost:8787/mcp/my-site   # trang ở /preview/my-site/
@@ -364,6 +364,8 @@ Màn hình đầu tiên chỉ có một ô nhập "Bạn muốn làm gì?". Sau 
 | Thẻ material, khoảng 30% | Bảng màu, chữ và các khối mẫu trong phong cách đang chọn. Ô nhập nằm ở đáy thẻ để yêu cầu sửa tiếp |
 | Thẻ trang web, khoảng 70% | Wireframe, sau đó là trang thật |
 
+Đã có tất cả phần trên, trừ ô nhập để sửa tiếp và wireframe. Hiện AI ghép trang ngay sau khi nhận mô tả.
+
 Trang của app không cuộn, chỉ nội dung trong hai thẻ cuộn. Người dùng kéo được ranh giới giữa hai thẻ. Trên màn hình nhỏ, hai thẻ thành hai tab.
 
 - **Duyệt wireframe trước:** người dùng kéo thả để đổi thứ tự, thêm hoặc bớt phần của trang. Việc sửa này chạy bằng code, không gọi AI. Ghép khối chỉ bắt đầu khi người dùng bấm đồng ý, nên không tốn token cho bố cục sẽ bị bỏ.
@@ -405,6 +407,7 @@ Mỗi phong cách là một file JSON ngắn: bốn màu, hai font, độ bo gó
 
 - **12 phong cách có sẵn:** Japandi, Neo-brutalism, Editorial, Swiss, Aurora, Cyberpunk, Retro 70s, Art Deco, Botanical, Candy Pop, Quiet Luxury và Bauhaus.
 - **Màu được giữ đúng như đã chọn.** Màu chữ phụ, màu liên kết và chữ trên nút được tính để luôn đọc được (độ tương phản từ 4,5). Phong cách có màu chữ hoặc màu nhấn khó nhìn thì bị từ chối.
+- **11 font mở (OFL) có đủ dấu tiếng Việt**, phục vụ dạng file tĩnh nên không tốn phí. Trình duyệt chỉ tải font mà trang dùng.
 - **Lưu trong bảng `styles` của D1.** File gốc nằm ở `packages/styles/seeds`. `pnpm dev` tự nạp vào DB trên máy. Với môi trường mới, chạy `pnpm seed:styles --remote` sau khi chạy migration. Chạy lại nhiều lần cũng không ghi đè phong cách đã có.
 - **Phong cách đã phát hành thì không sửa**, giống như khối, để trang cũ không tự đổi diện mạo. Muốn khác thì tạo mã mới.
 
@@ -416,7 +419,7 @@ Bước sau, app tự tạo phong cách mới theo yêu cầu của người dù
 - [ ] **Giai đoạn 2: Nhiều agent.** Agent kiến trúc, agent cha, subagent và hợp đồng API. Khối mới cần người duyệt. So sánh token và thời gian với giai đoạn 1.
 - [ ] **Giai đoạn 3: Thiết kế và xem trực tiếp.** Làm trước giai đoạn 2.
   - [x] Hệ thống phong cách: 12 phong cách trong DB, agent tự chọn theo chủ đề.
-  - [ ] Bố cục app mới: màn hình mở đầu, menu dọc, hai thẻ và trang cài đặt.
+  - [x] Bố cục app mới: màn hình mở đầu, menu dọc, hai thẻ và trang cài đặt.
   - [ ] Wireframe: AI đề xuất, người dùng kéo thả và duyệt, rồi mới ghép khối.
   - [ ] Thêm kiểu bố cục cho các khối chính, để các phong cách khác nhau rõ hơn.
   - [ ] App tự tạo phong cách mới theo yêu cầu, và xuất ra seed.

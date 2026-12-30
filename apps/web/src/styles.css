@@ -1,5 +1,14 @@
 /* The order decides which layer wins. See the Astryx quick start. */
 @import "@astryxdesign/theme-neutral/fonts.css";
+@import "@web-factory/styles/fonts.css";
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/theme.css";
+
+/* The app itself never scrolls. Only the panels inside it do. */
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}

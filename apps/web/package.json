@@ -13,6 +13,7 @@
     "@astryxdesign/theme-neutral": "0.7.36",
     "@stylexjs/stylex": "0.19.2",
     "@tanstack/react-query": "^5.108.11",
+    "@tanstack/react-router": "^1.172.1",
     "@web-factory/schema": "workspace:*",
     "@web-factory/styles": "workspace:*",
     "react": "^19.3.1",

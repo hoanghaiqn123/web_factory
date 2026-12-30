@@ -86,6 +86,14 @@ describe("preview on a real Worker", () => {
     expect((await send("GET", "/preview/shop/?style=none")).status).toBe(404);
   });
 
+  it("saves another style for a site", async () => {
+    const saved = await send("PUT", "/api/projects/cafe/style", { style: "swiss" });
+    expect(saved.json()).toEqual({ style: "swiss", publicColumns: [], previewPath: "/preview/cafe/" });
+    expect((await send("GET", "/api/projects/cafe")).json()).toMatchObject({ style: "swiss" });
+    expect((await send("GET", "/preview/cafe/")).text).toContain('"id":"swiss"');
+    expect((await send("PUT", "/api/projects/cafe/style", { style: "No!" })).status).toBe(400);
+  });
+
   it("finds blocks through MCP, best match first, without their source", async () => {
     const found = await callTool("bot", "search_blocks", { queries: ["saving rows \"OR* (database"] });
     expect(found.isError).toBe(false);

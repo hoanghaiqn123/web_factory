@@ -32,6 +32,11 @@ export class ProjectService implements IProjectService {
     return result.errors;
   }
 
+  async setStyle(id: string, style: string): Promise<void> {
+    const { blueprint } = await this.load(id);
+    await this.saveBlueprint(id, { ...blueprint, style });
+  }
+
   async listPublicColumns(id: string): Promise<string[]> {
     const { blueprint, library } = await this.load(id);
     return listPublicColumns(blueprint, toManifests(library));

@@ -1,17 +1,28 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Heading } from "@astryxdesign/core/Heading";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useAiModels } from "../api/ai";
+import { ModelSelector } from "../components/ModelSelector";
+import { PromptTester } from "../components/PromptTester";
+import { ScrollPage } from "../components/ScrollPage";
 import { listChoices, resolveChoice } from "../lib/model-choice";
 import { useModelChoice } from "../stores/model-choice";
-import { ModelSelector } from "./ModelSelector";
-import { PromptTester } from "./PromptTester";
-import { SiteBuilder } from "./SiteBuilder";
 
-export function AiPanel() {
+export function SettingsPage() {
+  return (
+    <ScrollPage>
+      <VStack gap={6}>
+        <Heading level={1}>Cài đặt</Heading>
+        <ModelSettings />
+      </VStack>
+    </ScrollPage>
+  );
+}
+
+function ModelSettings() {
   const { data, error, isPending, isFetching, refetch } = useAiModels();
   const { choice: savedChoice, setChoice } = useModelChoice();
   const retryButton = <Button label="Tải lại" isLoading={isFetching} onClick={() => void refetch()} />;
@@ -31,9 +42,8 @@ export function AiPanel() {
   }
 
   const choice = resolveChoice(savedChoice, listChoices(data.providers));
-
   return (
-    <VStack gap={4}>
+    <VStack gap={6}>
       {data.providers.map(
         ({ id, name, error: providerError }) =>
           providerError && (
@@ -43,9 +53,10 @@ export function AiPanel() {
       {choice && (
         <>
           <ModelSelector providers={data.providers} choice={choice} onChange={setChoice} />
-          <SiteBuilder choice={choice} />
-          <Divider />
-          <PromptTester choice={choice} />
+          <VStack gap={3}>
+            <Heading level={2}>Thử model</Heading>
+            <PromptTester choice={choice} />
+          </VStack>
         </>
       )}
     </VStack>

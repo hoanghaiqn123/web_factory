@@ -43,7 +43,13 @@ const sharedModules = {
 await rm("dist", { recursive: true, force: true });
 await mkdir(ASSETS, { recursive: true });
 const browser = { bundle: true, format: "esm", minify: true, target: "es2023", define: { "process.env.NODE_ENV": '"production"' } };
-const cssFiles = ["theme-neutral/fonts.css", "core/reset.css", "core/astryx.css", "theme-neutral/theme.css"];
+const cssFiles = [
+  "@astryxdesign/theme-neutral/fonts.css",
+  "@web-factory/styles/fonts.css",
+  "@astryxdesign/core/reset.css",
+  "@astryxdesign/core/astryx.css",
+  "@astryxdesign/theme-neutral/theme.css",
+];
 const [backend] = await Promise.all([
   build({ entryPoints: ["src/backend/index.ts"], bundle: true, format: "esm", target: "es2023", write: false }),
   build({
@@ -60,7 +66,7 @@ const [backend] = await Promise.all([
   }),
   build({ ...browser, entryPoints: ["src/frontend/main.tsx"], outfile: `${ASSETS}/preview.js`, jsx: "automatic", external: modules }),
   build({
-    stdin: { contents: cssFiles.map((file) => `@import "@astryxdesign/${file}";`).join("\n"), resolveDir: process.cwd(), loader: "css" },
+    stdin: { contents: cssFiles.map((file) => `@import "${file}";`).join("\n"), resolveDir: process.cwd(), loader: "css" },
     bundle: true,
     minify: true,
     outfile: `${ASSETS}/astryx.css`,

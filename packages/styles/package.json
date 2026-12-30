@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./fonts.css": "./src/fonts.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -11,6 +12,17 @@
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.36",
+    "@fontsource-variable/baloo-2": "^6.0.1",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/cormorant-garamond": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource-variable/nunito": "^6.0.1",
+    "@fontsource-variable/oswald": "^6.0.1",
+    "@fontsource-variable/playfair-display": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@fontsource/be-vietnam-pro": "^6.0.1",
     "@stylexjs/stylex": "0.19.2",
     "@web-factory/schema": "workspace:*",
     "react": "^19.3.1",

@@ -1,0 +1,15 @@
+/* A browser only downloads the fonts and letters that a page uses. */
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/oswald/index.css";
+@import "@fontsource-variable/nunito/index.css";
+@import "@fontsource-variable/baloo-2/index.css";
+@import "@fontsource-variable/playfair-display/index.css";
+@import "@fontsource-variable/cormorant-garamond/index.css";
+@import "@fontsource-variable/lora/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";

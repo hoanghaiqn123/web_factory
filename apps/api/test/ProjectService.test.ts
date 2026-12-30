@@ -35,6 +35,14 @@ describe("ProjectService", () => {
     expect(await service.patchBlueprint("styled", { style: STYLE.id })).toEqual([]);
   });
 
+  it("changes only the style", async () => {
+    await service.saveBlueprint("restyled", NEWSLETTER);
+    await service.setStyle("restyled", STYLE.id);
+    expect((await service.load("restyled")).blueprint).toEqual({ ...NEWSLETTER, style: STYLE.id });
+    await expect(service.setStyle("restyled", "vaporwave")).rejects.toMatchObject({ code: "invalid_blueprint" });
+    await expect(service.setStyle("none", STYLE.id)).rejects.toMatchObject({ code: "project_not_found" });
+  });
+
   it("drops wrong connections from the draft, so that they need no removal", async () => {
     const { language, blocks, pages, connections } = NEWSLETTER;
     const errors = await service.patchBlueprint("wrong", { language, blocks, pages, connections: [{ from: "form", to: "save.input" }] });
